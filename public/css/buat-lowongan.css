@@ -536,3 +536,172 @@
         padding: 20px;
     }
 }
+
+/* US-08: PEMILIH LOKASI RECRUITER */
+
+.buat-lowongan-page .location-picker-heading {
+    margin: 20px 0 12px;
+}
+
+.buat-lowongan-page .location-picker-heading h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--color-n-900);
+}
+
+.buat-lowongan-page .location-picker-heading p {
+    color: var(--color-n-500);
+    font-size: 13px;
+}
+
+.buat-lowongan-page .btn-location-picker,
+.buat-lowongan-page .btn-use-location,
+.buat-lowongan-page .btn-confirm-location {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.buat-lowongan-page .btn-location-picker,
+.buat-lowongan-page .btn-use-location {
+    color: var(--color-primary);
+    background: var(--color-prim-pale);
+    border: 1px solid var(--color-prim-light);
+}
+
+.buat-lowongan-page .selected-location-info {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px;
+    margin-top: 12px;
+    background: var(--color-prim-pale);
+    border-radius: 8px;
+    color: var(--color-n-700);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.buat-lowongan-page .selected-location-info i {
+    color: var(--color-primary);
+}
+
+.buat-lowongan-page .location-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(26, 29, 36, .55);
+}
+
+.buat-lowongan-page .location-modal[hidden] {
+    display: none !important;
+}
+
+.buat-lowongan-page .location-modal-content {
+    width: 100%;
+    max-width: 850px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 22px;
+    background: var(--color-white);
+    border-radius: var(--page-radius);
+}
+
+.buat-lowongan-page .location-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.buat-lowongan-page .location-modal-header h3 {
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.buat-lowongan-page .location-modal-header p {
+    color: var(--color-n-500);
+    font-size: 13px;
+}
+
+.buat-lowongan-page .location-modal-header button {
+    border: 0;
+    background: transparent;
+    font-size: 26px;
+    cursor: pointer;
+}
+
+.buat-lowongan-page .location-search-row {
+    display: flex;
+    gap: 8px;
+    margin: 15px 0;
+}
+
+.buat-lowongan-page .location-search-row button {
+    padding: 10px 18px;
+    border: 1px solid var(--color-primary);
+    border-radius: 8px;
+    background: var(--color-primary);
+    color: var(--color-white);
+}
+
+#recruiterLocationMap {
+    height: 420px;
+    width: 100%;
+    border-radius: 10px;
+    z-index: 1;
+}
+
+.buat-lowongan-page .location-coordinates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 15px 0;
+}
+
+.buat-lowongan-page .location-coordinates div {
+    padding: 12px;
+    background: var(--color-prim-pale);
+    border-radius: 8px;
+}
+
+.buat-lowongan-page .location-coordinates small {
+    display: block;
+    color: var(--color-n-500);
+    margin-bottom: 5px;
+}
+
+.buat-lowongan-page .location-coordinates strong {
+    overflow-wrap: anywhere;
+    color: var(--color-n-900);
+}
+
+.buat-lowongan-page .btn-confirm-location {
+    margin-top: 10px;
+    background: var(--color-primary);
+    color: var(--color-white);
+    border: 1px solid var(--color-primary);
+}
+
+.buat-lowongan-page .btn-confirm-location:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    #recruiterLocationMap {
+        height: 350px;
+    }
+
+    .buat-lowongan-page .location-modal-content {
+        padding: 15px;
+    }
+}
+

@@ -6,6 +6,7 @@ use App\Http\Controllers\Recruiter\StatusLamaranController;
 use App\Http\Controllers\Recruiter\DashboardController;
 use App\Http\Controllers\Recruiter\RecruiterJobController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Seeker\SeekerController;
 
 Route::get('/buat-lowongan', [LowonganController::class, 'create'])
     ->name('buat-lowongan');
@@ -66,3 +67,19 @@ Route::put('/lowongan-saya/{jobListing}', [RecruiterJobController::class, 'updat
 Route::delete('/lowongan-saya/{jobListing}', [RecruiterJobController::class, 'destroy'])
     ->whereNumber('jobListing')
     ->name('recruiter.job.delete');
+
+Route::prefix('seeker')
+    ->name('seeker.')
+    ->group(function () {
+
+        Route::get('/beranda', [SeekerController::class, 'index'])
+            ->name('home');
+
+        Route::get('/peta-lowongan', [SeekerController::class, 'map'])
+            ->name('map');
+
+        Route::get('/lowongan/{jobListing}', [SeekerController::class, 'show'])
+            ->whereNumber('jobListing')
+            ->name('detail');
+
+    });
