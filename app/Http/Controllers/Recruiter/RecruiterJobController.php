@@ -88,6 +88,17 @@ class RecruiterJobController extends Controller
                 'min:1',
                 'max:30',
             ],
+            'latitude' => [
+                'required',
+                'numeric',
+                'between:-90,90',
+            ],
+
+            'longitude' => [
+                'required',
+                'numeric',
+                'between:-180,180',
+            ],
         ], [
             'namaPekerjaan.required' =>
                 'Nama pekerjaan wajib diisi.',
@@ -171,6 +182,8 @@ class RecruiterJobController extends Controller
                 'salary' => trim($validated['gaji']),
                 // Checkbox yang tidak dicentang akan menjadi false.
                 'status' => $request->boolean('status'),
+                'latitude' => (float) $validated['latitude'],
+                'longitude' => (float) $validated['longitude'],
             ]);
 
             // Sinkronkan dokumen dengan isi form terbaru.

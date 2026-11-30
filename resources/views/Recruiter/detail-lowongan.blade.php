@@ -260,19 +260,22 @@
                     </label>
 
                     {{-- Mode tampilan --}}
-                    <div class="view-mode">
-                        <div class="alamat-wrap">
-                            <img
-                                src="{{ asset('images/gmaps.png') }}"
-                                alt="Peta lokasi pekerjaan"
-                                class="peta"
-                            >
-
-                            <div class="alamat-value" id="view-alamat">
-                                {{ $job->address ?: 'Belum ditentukan' }}
-                            </div>
-                        </div>
+                    
+                    <div class="alamat-value">
+                        {{ $job->address ?: 'Belum ditentukan' }}
                     </div>
+
+                    @if ($job->has_valid_location)
+                        <div
+                            id="recruiterDetailMap"
+                            data-lat="{{ $job->latitude }}"
+                            data-lng="{{ $job->longitude }}"
+                            style="height: 320px; width: 100%; margin-top: 15px;"
+                        ></div>
+                    @else
+                        <p>Koordinat lokasi belum tersedia.</p>
+                    @endif
+
 
                     {{-- Mode ubah --}}
                     <div class="edit-mode" hidden>
@@ -290,6 +293,20 @@
                                 maxlength="2000"
                                 required
                             >{{ old('alamat', $job->address) }}</textarea>
+
+                            <input
+                                type="hidden"
+                                name="latitude"
+                                id="editLatitude"
+                                value="{{ old('latitude', $job->latitude) }}"
+                            >
+
+                            <input
+                                type="hidden"
+                                name="longitude"
+                                id="editLongitude"
+                                value="{{ old('longitude', $job->longitude) }}"
+                            >
                         </div>
                     </div>
                 </div>

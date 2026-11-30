@@ -13,6 +13,8 @@ class JobListing extends Model
         'title',
         'description',
         'address',
+        'latitude',
+        'longitude',
         'quota',
         'salary',
         'status',
@@ -24,6 +26,8 @@ class JobListing extends Model
         return [
             'quota' => 'integer',
             'status' => 'boolean',
+            'latitude' => 'float',
+            'longitude' => 'float',
         ];
     }
 
@@ -47,5 +51,15 @@ class JobListing extends Model
         return $this->syaratDokumen()
             ->pluck('nama_dokumen')
             ->implode(', ');
+    }
+
+    public function getHasValidLocationAttribute(): bool
+    {
+        return is_numeric($this->latitude)
+            && is_numeric($this->longitude)
+            && $this->latitude >= -90
+            && $this->latitude <= 90
+            && $this->longitude >= -180
+            && $this->longitude <= 180;
     }
 }

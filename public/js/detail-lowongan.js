@@ -11,15 +11,44 @@ document.addEventListener('DOMContentLoaded', function () {
     const editContainer = document.getElementById('editBadgeContainer');
     const viewContainer = document.getElementById('viewDocContainer');
     const errorMessage = document.getElementById('errorMsgDokumen');
+    const element = document.getElementById('recruiterDetailMap');
+
 
     if (
         !form || !toggleButton || !modal ||
-        !confirmButton || !cancelButton
+        !confirmButton || !cancelButton ||
+        !element || typeof L === 'undefined'
     ) {
         console.error('Elemen form detail lowongan tidak ditemukan.');
         return;
     }
 
+    const lat = Number(element.dataset.lat);
+    const lng = Number(element.dataset.lng);
+
+    if (
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lng) ||
+        lat < -90 || lat > 90 ||
+        lng < -180 || lng > 180
+    ) return;
+
+    const map = L.map(element).setView([lat, lng], 16);
+
+    L.tileLayer(
+        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+        }
+    ).addTo(map);
+
+    L.marker([lat, lng])
+        .addTo(map)
+        .bindPopup('Lokasi Tempat Kerja');
+
+    setTimeout(() => map.invalidateSize(), 200);
+    
     let isEditMode = false;
     let isSubmitting = false;
 

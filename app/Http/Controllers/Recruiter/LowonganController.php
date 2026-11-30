@@ -28,6 +28,8 @@ class LowonganController extends Controller
             'status' => ['sometimes', 'accepted'],
             'dokumen' => ['required', 'array', 'min:1', 'max:10'],
             'dokumen.*' => ['required', 'string', 'min:1', 'max:30'],
+            'latitude' => ['required','numeric','between:-90,90',],
+            'longitude' => ['required','numeric','between:-180,180',],
         ], [
             'namaPekerjaan.required' => 'Nama pekerjaan wajib diisi.',
             'namaPekerjaan.min' => 'Nama pekerjaan minimal 3 karakter.',
@@ -96,6 +98,8 @@ class LowonganController extends Controller
                 'quota' => (int) $validated['kuota'],
                 'salary' => trim($validated['gaji']),
                 'status' => $request->boolean('status'),
+                'latitude' => (float) $validated['latitude'],
+                'longitude' => (float) $validated['longitude'],
             ]);
 
             $lowongan->syaratDokumen()->createMany(
