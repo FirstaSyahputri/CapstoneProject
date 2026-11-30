@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Lowongan - JobsKuy</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['DM Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#3B82F6',
+                        'primary-dark': '#1D4ED8',
+                        'primary-light': '#93C5FD',
+                        'primary-pale': '#E0F2FE',
+                        secondary: '#F59E0B',
+                        success: '#10B981',
+                        danger: '#EF4444',
+                        'n-900': '#1F2937',
+                        'n-700': '#374151',
+                        'n-500': '#6B7280',
+                        'n-300': '#D1D5DB',
+                        'n-100': '#F3F4F6'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-n-100 font-sans text-n-900 min-h-screen flex justify-center py-6 px-4">
+
+    <div class="max-w-md w-full space-y-4">
+
+        <!-- Top Bar -->
+        <div class="bg-white rounded-2xl shadow-sm border border-n-300 px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <button type="button" id="btnBack" aria-label="Kembali"
+                        class="text-n-700 hover:text-n-900 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </button>
+                <h1 class="text-base font-bold text-n-900">Detail Lowongan</h1>
+            </div>
+            <span id="statusBadge"
+                  class="bg-emerald-50 text-success border border-emerald-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                Memuat...
+            </span>
+        </div>
+
+        <!-- State Loading -->
+        <div id="loadingBox" class="bg-white rounded-2xl border border-n-300 p-8 text-center">
+            <p class="text-xs font-semibold text-n-500">Mengambil data lowongan...</p>
+        </div>
+
+        <!-- State Error / Tidak Ditemukan -->
+        <div id="errorBox" class="hidden bg-white rounded-2xl border border-red-200 p-6 text-center space-y-3">
+            <p class="text-sm font-bold text-danger">Lowongan tidak ditemukan</p>
+            <p id="errorMessage" class="text-xs text-n-500">ID lowongan tidak valid atau data sudah dihapus.</p>
+            <a href="home.html"
+               class="inline-block bg-primary text-white text-xs font-bold px-4 py-2 rounded-xl hover:bg-primary-dark transition">
+                Kembali ke Beranda
+            </a>
+        </div>
+
+        <!-- Konten Detail Lowongan -->
+        <main id="detailContent" class="hidden space-y-4 pb-6">
+
+            <section class="bg-white rounded-2xl shadow-sm border border-n-300 overflow-hidden">
+                <div class="relative h-48 bg-n-100">
+                    <img id="jobPhoto" src="" alt="Foto lokasi kerja" class="w-full h-full object-cover">
+                    <span id="distanceBadge"
+                          class="absolute top-3 right-3 inline-flex items-center gap-1 bg-white/95 backdrop-blur-sm text-primary text-xs font-bold px-3 py-1 rounded-full shadow-sm border border-blue-100">
+                        Menghitung jarak...
+                    </span>
+                </div>
+
+                <div class="p-5 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <h2 id="jobTitle" class="text-lg font-bold text-n-900 leading-snug">-</h2>
+                        <span id="jobQuota"
+                              class="shrink-0 bg-primary-pale text-primary text-xs font-bold px-2.5 py-1 rounded-full">
+                            Kuota: -
+                        </span>
+                    </div>
+
+                    <div class="bg-n-100 rounded-xl p-3 border border-n-300/60">
+                        <p class="text-[11px] text-n-500">Estimasi Gaji</p>
+                        <p id="jobSalary" class="text-sm font-bold text-n-900">-</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="bg-white rounded-2xl shadow-sm border border-n-300 p-5 space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-wide text-n-500">Deskripsi Pekerjaan</h3>
+                <p id="jobDescription" class="text-sm text-n-700 leading-relaxed whitespace-pre-line">-</p>
+            </section>
+
+            <section class="bg-white rounded-2xl shadow-sm border border-n-300 p-5 space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wide text-n-500">Syarat Dokumen</h3>
+                <div id="jobDocs" class="flex flex-wrap gap-2"></div>
+            </section>
+
+            <section class="bg-white rounded-2xl shadow-sm border border-n-300 p-5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wide text-n-500">Lokasi Kerja</h3>
+                    <span id="jobCoordsText" class="text-[11px] text-n-500 font-medium">-</span>
+                </div>
+
+                <div id="detailMapCanvas" class="w-full h-44 rounded-xl border border-n-300 overflow-hidden bg-n-100 z-0"></div>
+            </section>
+
+            <button type="button" id="btnApplyJob"
+                    class="w-full bg-primary text-white py-3 rounded-xl font-bold hover:bg-primary-dark transition text-sm shadow-sm disabled:opacity-50">
+                Lamar Pekerjaan Ini
+            </button>
+
+            <p id="applyFeedback" class="hidden text-center text-xs font-semibold text-success bg-emerald-50 border border-emerald-200 rounded-xl py-2.5 px-3">
+                Lamaran Anda dicatat untuk posisi ini.
+            </p>
+        </main>
+
+    </div>
+
+    <script type="module" src="assets/js/job-detail.js"></script>
+</body>
+</html>
