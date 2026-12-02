@@ -10,7 +10,11 @@ class NotificationController extends Controller
     {
         $notifications = $request->user()->notifications()->latest()->get();
 
-        return view('Seeker.notifikasi', compact('notifications'));
+        // no-store: tombol Back/Forward browser selalu memuat ulang, bukan menampilkan salinan lama
+        // (agar penanda "belum dibaca" langsung hilang setelah notifikasi dibuka).
+        return response()
+            ->view('Seeker.notifikasi', compact('notifications'))
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 
     public function open(Request $request, string $id)
