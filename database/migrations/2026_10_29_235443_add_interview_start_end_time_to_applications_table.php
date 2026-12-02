@@ -12,8 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('applications', function (Blueprint $table) {
-            $table->time('interview_start_time')->nullable();
-            $table->time('interview_end_time')->nullable();
+            if (!Schema::hasColumn('applications', 'interview_start_time')) {
+                $table->time('interview_start_time')->nullable();
+            }
+
+            if (!Schema::hasColumn('applications', 'interview_end_time')) {
+                $table->time('interview_end_time')->nullable();
+            }
         });
     }
 
@@ -23,10 +28,13 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('applications', function (Blueprint $table) {
-            $table->dropColumn([
-                'interview_start_time',
-                'interview_end_time',
-            ]);
+            if (Schema::hasColumn('applications', 'interview_start_time')) {
+                $table->dropColumn('interview_start_time');
+            }
+
+            if (Schema::hasColumn('applications', 'interview_end_time')) {
+                $table->dropColumn('interview_end_time');
+            }
         });
     }
 };

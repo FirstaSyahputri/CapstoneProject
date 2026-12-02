@@ -41,6 +41,8 @@
 
         $hasSkills = count($skills) > 0;
 
+        $distance = $applicant?->jarak_km;
+
         $currentStatus = strtolower(trim($status));
 
         $savedInterviewStartTime = $application->interview_start_time
@@ -64,37 +66,38 @@
             [
                 'key' => 'viewed',
                 'label' => 'Dilihat oleh Pemilik',
-                'date' => $application->viewed_at ?? null,
+                'date' => $application->viewed_at,
             ],
             [
                 'key' => 'review',
                 'label' => 'Berkas Direview',
-                'date' => $application->reviewed_at ?? null,
+                'date' => $application->reviewed_at,
             ],
             [
                 'key' => 'interview',
                 'label' => 'Wawancara',
-                'date' => $application->interview_date ?? null,
+                'date' => $application->interview_date,
             ],
         ];
 
-        $statusOrder = [
-            'pending' => 0,
-            'viewed' => 1,
-            'review' => 2,
-            'interview' => 3,
-            'accepted' => 3,
-            'rejected' => 3,
-            'diproses' => 0,
-        ];
-
-        $currentStep = $statusOrder[$currentStatus] ?? 0;
+        if ($currentStatus === 'accepted') {
+            $statusSteps[] = [
+                'key' => 'accepted',
+                'label' => 'Pelamar Diterima',
+                'date' => $application->accepted_at,
+            ];
+        } elseif ($currentStatus === 'rejected') {
+            $statusSteps[] = [
+                'key' => 'rejected',
+                'label' => 'Pelamar Ditolak',
+                'date' => $application->rejected_at,
+            ];
+        }
     @endphp
 
     {{-- KONFIGURASI UNTUK JAVASCRIPT --}}
     <div id="profile-config" data-applicant-name="{{ $applicantName }}" data-job-title="{{ $jobTitle }}"
-        data-current-status="{{ $status }}" hidden>
-    </div>
+        data-current-status="{{ strtolower(trim($status)) }}" hidden></div>
 
     <div id="toast-container" class="toast-container-custom" aria-live="polite"></div>
 
@@ -143,7 +146,10 @@
                             <strong>{{ $jobTitle }}</strong>
                         </p>
 
+                        
                         <div class="candidate-facts">
+
+                            {{-- DOMISILI --}}
                             <div class="fact-item">
                                 <span>Domisili</span>
                                 <strong>
@@ -152,14 +158,16 @@
                                 </strong>
                             </div>
 
+                            {{-- JARAK --}}
                             <div class="fact-item">
-                                <span>Pengalaman</span>
+                                <span>Jarak</span>
                                 <strong>
-                                    <i class="fa-solid fa-briefcase icon-primary"></i>
-                                    {{ $applicant?->pengalaman ?: 'Belum diisi' }}
+                                    <i class="fa-solid fa-route icon-primary"></i>
+                                    {{ $distance !== null && $distance !== '' ? $distance . ' km' : 'Belum diisi' }}
                                 </strong>
                             </div>
 
+                            {{-- PENDIDIKAN --}}
                             <div class="fact-item">
                                 <span>Pendidikan</span>
                                 <strong>
@@ -168,13 +176,15 @@
                                 </strong>
                             </div>
 
+                            {{-- SKILL --}}
                             <div class="fact-item">
-                                <span>Ketersediaan</span>
+                                <span>Skill</span>
                                 <strong>
                                     <i class="fa-solid fa-bolt icon-success"></i>
-                                    {{ $applicant?->ketersediaan ?: 'Belum diisi' }}
+                                    {{ $hasSkills ? implode(', ', $skills) : 'Belum diisi' }}
                                 </strong>
                             </div>
+
                         </div>
                     </div>
                 </article>
@@ -310,83 +320,13 @@
 
             </section>
 
+
             <aside class="col-lg-4">
                 <div class="content-card recruitment-card">
-
-                    <div class="section-heading">
-                        <h2>
-                            <i class="fa-solid fa-gavel icon-primary"></i>
-                            Keputusan Rekrutmen
-                        </h2>
-                    </div>
-
-                    <p class="section-description">
-                        Pilih tindakan untuk kandidat ini.
-                    </p>
-
-                    <div class="decision-actions">
-                        <button type="button" class="btn btn-interview" onclick="openInterviewModal()">
-                            <span>
-                                <i class="fa-regular fa-calendar-check"></i>
-                                Jadwalkan Interview
-                            </span>
-                            <small>Atur tanggal dan lokasi wawancara</small>
-                        </button>
-
-                        <button type="button" class="btn btn-reject" onclick="openRejectStep1Modal()">
-                            <span>
-                                <i class="fa-solid fa-user-xmark"></i>
-                                Tolak Kandidat
-                            </span>
-                            <small>Kirim pesan penolakan yang ramah</small>
-                        </button>
-                    </div>
-
-                    {{-- KONTAK --}}
-                    <div class="quick-contact">
-                        <h3>Kontak Cepat Pelamar</h3>
-
-                        @if ($applicant?->phone)
-                            <a class="contact-link contact-phone"
-                                href="tel:{{ preg_replace('/[^0-9+]/', '', $applicant->phone) }}">
-                                <span>
-                                    <i class="fa-solid fa-phone"></i>
-                                    Telepon Pelamar
-                                </span>
-                                <i class="fa-solid fa-chevron-right"></i>
-                            </a>
-                        @endif
-
-                        @if ($applicant?->whatsapp)
-                            @php
-                                $whatsapp = preg_replace('/\D/', '', $applicant->whatsapp);
-
-                                if (str_starts_with($whatsapp, '0')) {
-                                    $whatsapp = '62' . substr($whatsapp, 1);
-                                }
-                            @endphp
-
-                            <a class="contact-link contact-whatsapp" href="https://wa.me/{{ $whatsapp }}"
-                                target="_blank" rel="noopener noreferrer">
-                                <span>
-                                    <i class="fa-brands fa-whatsapp"></i>
-                                    WhatsApp Pelamar
-                                </span>
-                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                            </a>
-                        @endif
-
-                        @unless ($applicant?->phone || $applicant?->whatsapp)
-                            <p class="contact-empty">
-                                Informasi kontak belum tersedia.
-                            </p>
-                        @endunless
-                    </div>
 
                     {{-- STATUS LAMARAN --}}
                     <div class="status-progress-card">
 
-                        {{-- JUDUL STATUS --}}
                         <div class="status-progress-heading">
                             <h3>Status Lamaran</h3>
                         </div>
@@ -395,7 +335,7 @@
                         <div class="status-progress-list">
                             @foreach ($statusSteps as $index => $step)
                                 @php
-                                    $isActive = $currentStep >= $index;
+                                    $isActive = !empty($step['date']);
                                 @endphp
 
                                 <div class="status-progress-item {{ $isActive ? 'is-active' : 'is-pending' }}">
@@ -438,46 +378,153 @@
                                 <p>Pilih status baru untuk memperbarui progres kandidat.</p>
                             </div>
 
-                            <form action="{{ route('recruiter.lamaran.status.update', $application) }}" method="POST"
-                                class="status-edit-form">
+                            @if (in_array($currentStatus, ['accepted', 'rejected'], true))
+                                <div class="alert {{ $currentStatus === 'accepted' ? 'alert-success' : 'alert-danger' }}">
+                                    {{ $currentStatus === 'accepted' ? 'Pelamar ini sudah diterima.' : 'Pelamar ini sudah ditolak.' }}
+                                </div>
+                            @else
+                                <form action="{{ route('recruiter.lamaran.status.update', $application) }}" method="POST"
+                                    class="status-edit-form">
 
-                                @csrf
-                                @method('PATCH')
+                                    @csrf
+                                    @method('PATCH')
 
-                                <label for="application-status-select">
-                                    Status baru
-                                </label>
+                                    <label for="application-status-select">
+                                        Status baru
+                                    </label>
 
-                                <select name="status" id="application-status-select" required>
+                                    <select name="status" id="application-status-select" required>
+                                        <option value="pending" @selected($currentStatus === 'pending')>
+                                            Lamaran Terkirim
+                                        </option>
 
-                                    <option value="pending" @selected($currentStatus === 'pending')>
-                                        Lamaran Terkirim
-                                    </option>
+                                        <option value="viewed" @selected($currentStatus === 'viewed')>
+                                            Dilihat oleh Pemilik
+                                        </option>
 
-                                    <option value="viewed" @selected($currentStatus === 'viewed')>
-                                        Dilihat oleh Pemilik
-                                    </option>
+                                        <option value="review" @selected($currentStatus === 'review')>
+                                            Berkas Direview
+                                        </option>
 
-                                    <option value="review" @selected($currentStatus === 'review')>
-                                        Berkas Direview
-                                    </option>
+                                        <option value="interview" @selected($currentStatus === 'interview')>
+                                            Wawancara
+                                        </option>
+                                    </select>
 
-                                    <option value="interview" @selected($currentStatus === 'interview')>
-                                        Wawancara
-                                    </option>
-
-                                </select>
-
-                                <button type="submit" class="btn-save-status">
-                                    <i class="fa-solid fa-floppy-disk"></i>
-                                    Simpan Status
-                                </button>
-                            </form>
+                                    <button type="submit" class="btn-save-status">
+                                        <i class="fa-solid fa-floppy-disk"></i>
+                                        Simpan Status
+                                    </button>
+                                </form>
+                            @endif
                         </div>
+                    </div>
+
+                    {{-- KEPUTUSAN REKRUTMEN --}}
+                    <div class="recruitment-decision-section">
+
+                        <div class="section-heading">
+                            <h2>
+                                <i class="fa-solid fa-gavel icon-primary"></i>
+                                Keputusan Rekrutmen
+                            </h2>
+                        </div>
+
+                        <p class="section-description">
+                            Pilih tindakan untuk kandidat ini.
+                        </p>
+
+                        @if (!in_array($currentStatus, ['accepted', 'rejected'], true))
+                            <div class="decision-actions">
+
+                                {{-- Jadwalkan Interview --}}
+                                <button type="button" class="btn btn-interview" onclick="openInterviewModal()">
+                                    <span>
+                                        <i class="fa-regular fa-calendar-check"></i>
+                                        Jadwalkan Interview
+                                    </span>
+                                    <small>Atur tanggal dan lokasi wawancara</small>
+                                </button>
+
+                                {{-- Tombol Terima dan Tolak berdampingan --}}
+                                <div class="decision-pair">
+
+                                    <form action="{{ route('recruiter.lamaran.status.update', $application) }}"
+                                        method="POST" class="decision-form">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="status" value="accepted">
+
+                                        <button type="button" class="btn btn-accept" onclick="openAcceptModal()">
+                                            <span>
+                                                <i class="fa-solid fa-user-check"></i>
+                                                Terima
+                                            </span>
+                                            <small>Terima kandidat</small>
+                                        </button>
+                                    </form>
+
+                                    <button type="button" class="btn btn-reject" onclick="openRejectStep1Modal()">
+                                        <span>
+                                            <i class="fa-solid fa-user-xmark"></i>
+                                            Tolak
+                                        </span>
+                                        <small>Tolak kandidat</small>
+                                    </button>
+
+                                </div>
+                            </div>
+                        @else
+                            <div class="alert {{ $currentStatus === 'accepted' ? 'alert-success' : 'alert-danger' }}">
+                                {{ $currentStatus === 'accepted' ? 'Pelamar ini sudah diterima.' : 'Pelamar ini sudah ditolak.' }}
+                            </div>
+                        @endif
+                    </div>
+
+                    {{-- KONTAK CEPAT --}}
+                    <div class="quick-contact">
+                        <h3>Kontak Cepat Pelamar</h3>
+
+                        @if ($applicant?->phone)
+                            <a class="contact-link contact-phone"
+                                href="tel:{{ preg_replace('/[^0-9+]/', '', $applicant->phone) }}">
+                                <span>
+                                    <i class="fa-solid fa-phone"></i>
+                                    Telepon Pelamar
+                                </span>
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </a>
+                        @endif
+
+                        @if ($applicant?->whatsapp)
+                            @php
+                                $whatsapp = preg_replace('/\D/', '', $applicant->whatsapp);
+
+                                if (str_starts_with($whatsapp, '0')) {
+                                    $whatsapp = '62' . substr($whatsapp, 1);
+                                }
+                            @endphp
+
+                            <a class="contact-link contact-whatsapp" href="https://wa.me/{{ $whatsapp }}"
+                                target="_blank" rel="noopener noreferrer">
+                                <span>
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                    WhatsApp Pelamar
+                                </span>
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            </a>
+                        @endif
+
+                        @unless ($applicant?->phone || $applicant?->whatsapp)
+                            <p class="contact-empty">
+                                Informasi kontak belum tersedia.
+                            </p>
+                        @endunless
                     </div>
 
                 </div>
             </aside>
+
 
         </div>
     </div>
@@ -631,13 +678,15 @@
         </div>
     </div>
 
+
     {{-- MODAL KONFIRMASI PENOLAKAN --}}
     <div id="reject-step1-modal" class="custom-modal" aria-hidden="true" role="dialog" aria-modal="true"
         aria-labelledby="reject-step1-title">
 
         <div class="modal-panel modal-panel-small text-center">
-            <div class="confirmation-icon">
-                <i class="fa-solid fa-triangle-exclamation"></i>
+
+            <div class="confirmation-icon reject-confirmation-icon">
+                <i class="fa-solid fa-circle-xmark"></i>
             </div>
 
             <h3 id="reject-step1-title">Konfirmasi Penolakan</h3>
@@ -648,13 +697,59 @@
             </p>
 
             <div class="modal-actions">
+
                 <button type="button" class="btn btn-light" onclick="closeRejectStep1Modal()">
                     Batal
                 </button>
 
                 <button type="button" class="btn btn-danger" onclick="proceedToRejectStep2()">
-                    Ya, Lanjutkan
+                    <i class="fa-solid fa-user-xmark"></i>
+                    Ya, Tolak Pelamar
                 </button>
+
+            </div>
+        </div>
+    </div>
+
+    {{-- MODAL KONFIRMASI PENERIMAAN --}}
+    <div id="accept-confirm-modal" class="custom-modal" aria-hidden="true" role="dialog" aria-modal="true"
+        aria-labelledby="accept-confirm-title">
+
+        <div class="modal-panel modal-panel-small text-center">
+
+            <div class="confirmation-icon">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+
+            <h3 id="accept-confirm-title">Konfirmasi Penerimaan</h3>
+
+            <p>
+                Apakah Anda yakin ingin menerima kandidat
+                <strong>{{ $applicantName }}</strong>?
+            </p>
+
+            <div class="alert alert-warning">
+                <i class="fa-solid fa-circle-info"></i>
+                Setelah kandidat diterima, pelamar lain pada lowongan
+                <strong>{{ $jobTitle }}</strong> akan otomatis ditolak.
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-light" onclick="closeAcceptModal()">
+                    Batal
+                </button>
+
+                <form action="{{ route('recruiter.lamaran.status.update', $application) }}" method="POST">
+                    @csrf
+                    @method('PATCH')
+
+                    <input type="hidden" name="status" value="accepted">
+
+                    <button type="submit" class="btn btn-success">
+                        <i class="fa-solid fa-user-check"></i>
+                        Ya, Terima Pelamar
+                    </button>
+                </form>
             </div>
         </div>
     </div>
@@ -664,6 +759,7 @@
         aria-labelledby="reject-step2-title">
 
         <div class="modal-panel modal-panel-wide">
+
             <div class="modal-heading">
                 <h3 id="reject-step2-title">
                     <i class="fa-regular fa-envelope icon-danger"></i>
@@ -675,26 +771,37 @@
                 </button>
             </div>
 
-            <form id="reject-form">
-                <label for="rejection-template-text" class="form-label">
-                    Isi pesan penolakan
-                </label>
+            <form id="reject-form" action="{{ route('recruiter.lamaran.status.update', $application) }}" method="POST">
 
-                <textarea id="rejection-template-text" class="form-control" rows="7" required>Halo {{ $applicantName }},
+                @csrf
+                @method('PATCH')
 
-Terima kasih telah melamar untuk posisi {{ $jobTitle }}.
+                <input type="hidden" name="status" value="rejected">
 
-Setelah meninjau profil Anda, saat ini kami memutuskan untuk melanjutkan kandidat lain yang lebih sesuai dengan kebutuhan tim.
+                <div class="form-group">
+                    <label for="rejection-template-text" class="form-label">
+                        Isi Pesan Penolakan
+                    </label>
 
-Kami mengapresiasi waktu dan antusiasme Anda. Semoga sukses untuk perjalanan karier Anda ke depan.
+                    <textarea id="rejection-template-text" name="rejection_note" class="form-control" rows="7" required>{{ old(
+                        'rejection_note',
+                        "Halo {$applicantName},
+                                                            
+                                                                Terima kasih telah melamar untuk posisi {$jobTitle}.
+                                                            
+                                                                Setelah meninjau profil Anda, saat ini kami memutuskan untuk melanjutkan kandidat lain yang lebih sesuai dengan kebutuhan tim.
+                                                            
+                                                                Kami mengapresiasi waktu dan antusiasme Anda. Semoga sukses untuk perjalanan karier Anda ke depan.
+                                                            
+                                                                Salam hangat,
+                                                                Tim JobsKuy",
+                    ) }}</textarea>
 
-Salam hangat,
-Tim JobsKuy</textarea>
-
-                <p class="form-note">
-                    Pesan ini belum dikirim kepada pelamar dan status lamaran
-                    belum berubah.
-                </p>
+                    <p class="form-note">
+                        <i class="fa-solid fa-circle-info"></i>
+                        Pesan penolakan akan disimpan bersama status lamaran.
+                    </p>
+                </div>
 
                 <div class="modal-actions">
                     <button type="button" class="btn btn-light" onclick="closeRejectStep2Modal()">
@@ -703,9 +810,10 @@ Tim JobsKuy</textarea>
 
                     <button type="submit" class="btn btn-danger">
                         <i class="fa-solid fa-paper-plane"></i>
-                        Siapkan Penolakan
+                        Kirim Penolakan
                     </button>
                 </div>
+
             </form>
         </div>
     </div>

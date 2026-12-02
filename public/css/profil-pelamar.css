@@ -1314,3 +1314,433 @@ body.modal-open {
         padding: 14px;
     }
 }
+
+/* Panel keputusan rekrutmen */
+.decision-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+}
+
+/* Tombol Jadwalkan Interview */
+.decision-actions > .btn-interview {
+    width: 100%;
+}
+
+/* Baris tombol Terima dan Tolak */
+.decision-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+}
+
+/* Form tombol Terima */
+.decision-pair .decision-form {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+/* Pengaturan umum tombol keputusan */
+.decision-actions .btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    min-height: 76px;
+    padding: 14px;
+    border-radius: 12px;
+    text-align: left;
+    white-space: normal;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.decision-actions .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--page-shadow);
+}
+
+.decision-actions .btn span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.decision-actions .btn small {
+    font-size: 11px;
+    line-height: 1.5;
+    opacity: 0.85;
+}
+
+/* Tombol Interview */
+.btn-interview {
+    color: var(--color-white);
+    background: var(--color-primary);
+    border: 1px solid var(--color-primary);
+}
+
+/* Tombol Terima */
+.btn-accept {
+    color: var(--color-success);
+    background: var(--color-white);
+    border: 1px solid var(--color-success);
+}
+
+.btn-accept:hover {
+    color: var(--color-success);
+    background: #E5F8EC;
+}
+
+/* Tombol Tolak */
+.btn-reject {
+    color: var(--color-danger);
+    background: var(--color-white);
+    border: 1px solid var(--color-danger);
+}
+
+.btn-reject:hover {
+    color: var(--color-danger);
+    background: #FDECEA;
+}
+
+
+/* =========================================
+   FINAL FIX - PANEL KANAN PROFIL PELAMAR
+========================================= */
+
+/* Panel utama */
+.profile-page .recruitment-card {
+    position: sticky;
+    top: 24px;
+    overflow: visible;
+}
+
+/* Hilangkan jarak bawaan yang saling bertumpuk */
+.profile-page .recruitment-card > .status-progress-card,
+.profile-page .recruitment-card > .status-management,
+.profile-page .recruitment-card > .decision-section,
+.profile-page .recruitment-card > .quick-contact {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+/* Jarak antarbagian panel */
+.profile-page .recruitment-card {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+/* =========================================
+   STATUS LAMARAN
+========================================= */
+
+.profile-page .status-progress-heading {
+    margin-bottom: 16px;
+}
+
+.profile-page .status-progress-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.profile-page .status-progress-item {
+    min-height: 68px;
+}
+
+.profile-page .status-progress-item:last-child {
+    min-height: 0;
+}
+
+.profile-page .status-progress-content {
+    padding: 2px 0 14px;
+}
+
+.profile-page .status-progress-date {
+    margin-top: 4px;
+}
+
+/* =========================================
+   UBAH STATUS LAMARAN
+========================================= */
+
+.profile-page .status-management {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.profile-page .status-management h3 {
+    margin: 0 0 10px;
+}
+
+.profile-page .status-edit-card {
+    margin: 0;
+    padding: 15px;
+}
+
+.profile-page .status-edit-heading {
+    margin-bottom: 12px;
+}
+
+.profile-page .status-edit-heading h4 {
+    margin-bottom: 5px;
+}
+
+.profile-page .status-edit-form {
+    gap: 8px;
+}
+
+.profile-page .status-edit-form .btn-save-status {
+    margin-top: 4px;
+}
+
+/* =========================================
+   KEPUTUSAN REKRUTMEN
+========================================= */
+
+.profile-page .decision-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.profile-page .decision-section .section-heading {
+    margin: 0;
+    padding: 0 0 12px;
+}
+
+.profile-page .decision-section .section-description {
+    margin: 0;
+}
+
+.profile-page .decision-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+/* Tombol interview */
+.profile-page .decision-actions > .btn-interview {
+    width: 100%;
+}
+
+/* Baris tombol terima dan tolak */
+.profile-page .decision-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+}
+
+.profile-page .decision-pair .decision-form {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+/* Ukuran semua tombol */
+.profile-page .decision-actions .btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    min-height: 68px;
+    padding: 12px;
+    border-radius: 10px;
+    text-align: left;
+    white-space: normal;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.profile-page .decision-actions .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--page-shadow);
+}
+
+.profile-page .decision-actions .btn span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.profile-page .decision-actions .btn small {
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+/* Warna tombol */
+.profile-page .btn-interview {
+    color: var(--color-white);
+    background: var(--color-primary);
+    border: 1px solid var(--color-primary);
+}
+
+.profile-page .btn-accept {
+    color: var(--color-success);
+    background: var(--color-white);
+    border: 1px solid var(--color-success);
+}
+
+.profile-page .btn-accept:hover {
+    color: var(--color-success);
+    background: #E5F8EC;
+}
+
+.profile-page .btn-reject {
+    color: var(--color-danger);
+    background: var(--color-white);
+    border: 1px solid var(--color-danger);
+}
+
+.profile-page .btn-reject:hover {
+    color: var(--color-danger);
+    background: #FDECEA;
+}
+
+/* =========================================
+   KONTAK CEPAT PELAMAR
+========================================= */
+
+.profile-page .quick-contact {
+    padding-top: 18px !important;
+    border-top: 1px solid var(--color-n-100) !important;
+}
+
+.profile-page .quick-contact h3 {
+    margin: 0 0 12px;
+}
+
+.profile-page .quick-contact .contact-link {
+    margin-top: 0;
+}
+
+.profile-page .quick-contact .contact-link + .contact-link {
+    margin-top: 9px;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 991.98px) {
+    .profile-page .recruitment-card {
+        position: static;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .profile-page .recruitment-card {
+        gap: 20px;
+    }
+
+    .profile-page .decision-pair {
+        gap: 8px;
+    }
+
+    .profile-page .decision-pair .btn {
+        padding: 10px;
+    }
+}
+
+#accept-confirm-modal .confirmation-icon {
+    color: var(--color-success);
+    background: #E5F8EC;
+}
+
+#reject-step1-modal .confirmation-icon {
+    color: var(--color-danger);
+    background: #FDECEA;
+}
+
+#accept-confirm-modal .modal-panel-small > p,
+#reject-step1-modal .modal-panel-small > p {
+    margin: 14px 0 0;
+    color: var(--color-n-700);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* Peringatan penerimaan */
+#accept-confirm-modal .alert {
+    margin-top: 18px;
+    text-align: left;
+    font-size: 12px;
+    line-height: 1.7;
+    border-radius: 9px;
+}
+
+/* Form tombol penerimaan */
+#accept-confirm-modal .modal-actions form {
+    margin: 0;
+}
+
+/* Tombol konfirmasi penerimaan */
+#accept-confirm-modal .btn-success {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    color: var(--color-white);
+    background: var(--color-success);
+    border: 1px solid var(--color-success);
+}
+
+/* Tombol konfirmasi penolakan */
+#reject-step1-modal .btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    color: var(--color-white);
+    background: var(--color-danger);
+    border: 1px solid var(--color-danger);
+}
+
+/* Keseragaman tombol */
+#accept-confirm-modal .modal-actions,
+#reject-step1-modal .modal-actions {
+    justify-content: center;
+    gap: 10px;
+}
+
+#accept-confirm-modal .modal-actions .btn,
+#reject-step1-modal .modal-actions .btn {
+    min-height: 42px;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+@media (max-width: 575.98px) {
+    #accept-confirm-modal .modal-actions,
+    #reject-step1-modal .modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    #accept-confirm-modal .modal-actions .btn,
+    #reject-step1-modal .modal-actions .btn,
+    #accept-confirm-modal .modal-actions form {
+        width: 100%;
+    }
+
+    #accept-confirm-modal .modal-actions form .btn {
+        width: 100%;
+    }
+}

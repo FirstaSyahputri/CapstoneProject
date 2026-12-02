@@ -89,6 +89,7 @@
 
 .buat-lowongan-page input[type="text"],
 .buat-lowongan-page input[type="number"],
+.buat-lowongan-page input[type="date"],
 .buat-lowongan-page textarea {
     display: block;
     width: 100%;
@@ -114,6 +115,7 @@
 
 .buat-lowongan-page input[type="text"]:focus,
 .buat-lowongan-page input[type="number"]:focus,
+.buat-lowongan-page input[type="date"]:focus,
 .buat-lowongan-page textarea:focus {
     border-color: var(--color-primary);
     box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.12);

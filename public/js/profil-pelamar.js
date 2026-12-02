@@ -22,8 +22,29 @@
         const rejectionNote = document.getElementById('rejection-template-text');
 
         const interviewModal = document.getElementById('interview-modal');
+        const acceptConfirmModal = document.getElementById('accept-confirm-modal');
         const rejectStep1Modal = document.getElementById('reject-step1-modal');
         const rejectStep2Modal = document.getElementById('reject-step2-modal');
+
+        const profileConfig = document.getElementById('profile-config');
+
+        const currentStatus = profileConfig
+            ? profileConfig.dataset.currentStatus.toLowerCase().trim()
+            : '';
+
+        const decisionActions = document.querySelector('.decision-actions');
+
+        if (['accepted', 'rejected'].includes(currentStatus) && decisionActions) {
+            decisionActions.innerHTML = `
+                <div class="alert ${currentStatus === 'accepted' ? 'alert-success' : 'alert-danger'}">
+                    ${
+                        currentStatus === 'accepted'
+                            ? 'Pelamar ini sudah diterima.'
+                            : 'Pelamar ini sudah ditolak.'
+                    }
+                </div>
+            `;
+        }
 
         function openModal(modal) {
             if (!modal) {
@@ -53,6 +74,14 @@
         window.openInterviewModal = function () {
             console.log('Tombol Jadwalkan Interview diklik.');
             openModal(interviewModal);
+        };
+
+        window.openAcceptModal = function () {
+            openModal(acceptConfirmModal);
+        };
+
+        window.closeAcceptModal = function () {
+            closeModal(acceptConfirmModal);
         };
 
         window.closeInterviewModal = function () {
@@ -113,6 +142,7 @@
 
         [
             interviewModal,
+            acceptConfirmModal,
             rejectStep1Modal,
             rejectStep2Modal
         ].forEach(function (modal) {
@@ -139,11 +169,9 @@
             statusForm.addEventListener('submit', function (event) {
                 if (!status || !status.value) {
                     event.preventDefault();
-
                     alert('Silakan pilih status lamaran terlebih dahulu.');
                     return;
                 }
-
             });
         }
 
@@ -231,12 +259,13 @@
                     return;
                 }
 
-                event.preventDefault();
-
-                alert(
-                    'Pesan penolakan berhasil disiapkan. ' +
-                    'Pesan belum dikirim kepada pelamar.'
+                const confirmed = confirm(
+                    'Apakah kamu yakin ingin menolak pelamar ini?'
                 );
+
+                if (!confirmed) {
+                    event.preventDefault();
+                }
             });
         }
 

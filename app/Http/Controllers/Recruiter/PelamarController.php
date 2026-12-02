@@ -15,7 +15,7 @@ class PelamarController extends Controller
             'jobListing',
         ])
             ->latest()
-            ->paginate(10);
+            ->paginate(12);
 
         return view(
             'Recruiter.daftar-pelamar',

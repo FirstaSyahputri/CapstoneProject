@@ -124,6 +124,22 @@
         </div>
 
         <div class="field">
+            <label for="deadline">Batas Akhir Lamaran</label>
+            <input
+                type="date"
+                id="deadline"
+                name="deadline"
+                min="{{ now()->toDateString() }}"
+                value="{{ old('deadline') }}"
+                required
+            >
+            <small class="error"></small>
+            @error('deadline')
+                <small class="error">{{ $message }}</small>
+            @enderror
+        </div>
+
+        <div class="field">
             <label for="gaji">Rentang Gaji</label>
             <input
                 type="text"

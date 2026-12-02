@@ -9,17 +9,22 @@ use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
+    
     public function index()
     {
+        // Jumlah lowongan aktif
         $jumlahLowongan = JobListing::where('status', true)->count();
+
+        // Jumlah lowongan nonaktif
+        $jumlahLowonganNonaktif = JobListing::where('status', false)->count();
 
         $daftarPelamar = Application::with([
             'applicant',
             'jobListing'
         ])
-        ->latest()
-        ->take(3)
-        ->get();
+            ->latest()
+            ->take(3)
+            ->get();
 
         $jumlahPelamar = Application::count();
 
@@ -27,6 +32,7 @@ class DashboardController extends Controller
             'Recruiter.dashboard-penyedia',
             compact(
                 'jumlahLowongan',
+                'jumlahLowonganNonaktif',
                 'jumlahPelamar',
                 'daftarPelamar'
             )

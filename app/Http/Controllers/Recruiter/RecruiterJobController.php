@@ -15,11 +15,24 @@ class RecruiterJobController extends Controller
 {
     public function index(): View
     {
-        $lowongans = JobListing::with('syaratDokumen')
+        $lowongansAktif = JobListing::with('syaratDokumen')
+            ->withCount('applications')
+            ->where('status', true)
             ->latest()
-            ->get();
+            ->paginate(5, ['*'], 'aktif_page')
+            ->withQueryString();
 
-        return view('Recruiter.lowongan-saya', compact('lowongans'));
+        $lowongansNonaktif = JobListing::with('syaratDokumen')
+            ->withCount('applications')
+            ->where('status', false)
+            ->latest()
+            ->paginate(5, ['*'], 'nonaktif_page')
+            ->withQueryString();
+
+        return view(
+            'Recruiter.lowongan-saya',
+            compact('lowongansAktif', 'lowongansNonaktif')
+        );
     }
 
     public function showDetail(int $jobListing): View
@@ -35,12 +48,7 @@ class RecruiterJobController extends Controller
         int $jobListing
     ): JsonResponse|RedirectResponse {
 
-        $recruiterId = $request->user()?->getAuthIdentifier();
-
-        abort_unless($recruiterId, 401, 'Silakan login terlebih dahulu.');
-
         $job = JobListing::with('syaratDokumen')
-            ->where('recruiter_id', $recruiterId)
             ->findOrFail($jobListing);
 
         $validated = $request->validate([
@@ -71,6 +79,11 @@ class RecruiterJobController extends Controller
                 'string',
                 'max:100',
                 'regex:/\d/',
+            ],
+            'deadline' => [
+                'required',
+                'date',
+                'after_or_equal:today',
             ],
             'status' => [
                 'sometimes',
@@ -111,6 +124,12 @@ class RecruiterJobController extends Controller
                 'Rentang gaji wajib diisi.',
             'gaji.regex' =>
                 'Rentang gaji harus mengandung angka.',
+            'deadline.required' =>
+                'Batas akhir lamaran wajib diisi.',
+            'deadline.date' =>
+                'Format deadline tidak valid.',
+            'deadline.after_or_equal' =>
+                'Deadline tidak boleh sebelum hari ini.',
             'dokumen.required' =>
                 'Tambahkan minimal satu syarat dokumen.',
             'dokumen.min' =>
@@ -169,8 +188,8 @@ class RecruiterJobController extends Controller
                 'address' => trim($validated['alamat']),
                 'quota' => (int) $validated['kuota'],
                 'salary' => trim($validated['gaji']),
-                // Checkbox yang tidak dicentang akan menjadi false.
                 'status' => $request->boolean('status'),
+                'deadline' => $validated['deadline'],
             ]);
 
             // Sinkronkan dokumen dengan isi form terbaru.
@@ -185,9 +204,21 @@ class RecruiterJobController extends Controller
 
         // Respons JSON untuk proses penyimpanan melalui JavaScript.
         if ($request->expectsJson()) {
+            $jobTerbaru = $job->fresh()->load('syaratDokumen');
+
             return response()->json([
                 'message' => 'Perubahan lowongan berhasil disimpan!',
-                'job' => $job->fresh()->load('syaratDokumen'),
+                'job' => [
+                    'id' => $jobTerbaru->id,
+                    'title' => $jobTerbaru->title,
+                    'description' => $jobTerbaru->description,
+                    'address' => $jobTerbaru->address,
+                    'quota' => $jobTerbaru->quota,
+                    'salary' => $jobTerbaru->salary,
+                    'status' => $jobTerbaru->status,
+                    'deadline' => $jobTerbaru->deadline?->format('Y-m-d'),
+                    'syarat_dokumen' => $jobTerbaru->syaratDokumen,
+                ],
             ]);
         }
 

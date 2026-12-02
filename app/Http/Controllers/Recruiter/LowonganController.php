@@ -25,6 +25,7 @@ class LowonganController extends Controller
             'alamat' => ['required', 'string', 'max:2000'],
             'kuota' => ['required', 'integer', 'min:1', 'max:1000'],
             'gaji' => ['required', 'string', 'max:100', 'regex:/\d/'],
+            'deadline' => ['required','date','after_or_equal:today',],
             'status' => ['sometimes', 'accepted'],
             'dokumen' => ['required', 'array', 'min:1', 'max:10'],
             'dokumen.*' => ['required', 'string', 'min:1', 'max:30'],
@@ -40,6 +41,9 @@ class LowonganController extends Controller
             'kuota.max' => 'Maksimal 1000 pelamar.',
             'gaji.required' => 'Rentang gaji wajib diisi.',
             'gaji.regex' => 'Gaji harus mengandung angka.',
+            'deadline.required' => 'Deadline lowongan wajib diisi.',
+            'deadline.date' => 'Format deadline tidak valid.',
+            'deadline.after_or_equal' => 'Deadline tidak boleh sebelum hari ini.',
             'dokumen.required' => 'Tambahkan minimal satu syarat dokumen.',
             'dokumen.min' => 'Tambahkan minimal satu syarat dokumen.',
             'dokumen.max' => 'Maksimal 10 syarat dokumen.',
@@ -96,6 +100,7 @@ class LowonganController extends Controller
                 'quota' => (int) $validated['kuota'],
                 'salary' => trim($validated['gaji']),
                 'status' => $request->boolean('status'),
+                'deadline' => $validated['deadline'],
             ]);
 
             $lowongan->syaratDokumen()->createMany(

@@ -11,7 +11,7 @@
 
             <div class="stats-group">
 
-                <div class="stat-card">
+                <a href="{{ route('recruiter.pelamar') }}" class="stat-card job-stat-card">
                     <div class="stat-info">
                         <span class="stat-label">Daftar Pelamar</span>
                         <span class="stat-number">{{ $jumlahPelamar }}</span>
@@ -24,12 +24,25 @@
                             <circle cx="12" cy="7" r="4"></circle>
                         </svg>
                     </div>
-                </div>
+                </a>
 
-                <div class="stat-card">
+                <a href="{{ route('recruiter.lowongan.index') }}" class="stat-card job-stat-card">
                     <div class="stat-info">
                         <span class="stat-label">Lowongan Kerja Saya</span>
-                        <span class="stat-number">{{ $jumlahLowongan }}</span>
+
+                        <div class="job-stat-details">
+                            <div class="job-stat-item">
+                                <span class="job-stat-label active">Aktif</span>
+                                <span class="job-stat-number">{{ $jumlahLowongan }}</span>
+                            </div>
+
+                            <div class="job-stat-divider"></div>
+
+                            <div class="job-stat-item">
+                                <span class="job-stat-label inactive">Nonaktif</span>
+                                <span class="job-stat-number">{{ $jumlahLowonganNonaktif }}</span>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="stat-icon">
@@ -39,7 +52,7 @@
                             <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
                         </svg>
                     </div>
-                </div>
+                </a>
 
             </div>
 
@@ -61,19 +74,32 @@
 
             <div class="applicant-grid">
                 @forelse ($daftarPelamar as $app)
+                    @php
+                        $job = $app->jobListing;
+                        $applicant = $app->applicant;
+
+                        $jobIcon = !empty($job?->icon) ? $job->icon : 'fa-solid fa-briefcase';
+
+                        $name = $applicant->name ?? ($applicant->nama ?? 'Nama pelamar belum tersedia');
+
+                        $photo = $applicant->photo ?? ($applicant->foto ?? ($applicant->foto_profil ?? null));
+                    @endphp
                     <a href="{{ route('recruiter.pelamar.show', $app) }}" class="applicant-card">
                         <div class="applicant-left">
                             <div class="applicant-img applicant-placeholder">
-                                <i class="ph ph-user"></i>
+                                @if ($photo)
+                                    <img src="{{ asset('storage/' . $photo) }}" alt="Foto {{ $name }}">
+                                @else
+                                    <i class="fa-solid fa-user"></i>
+                                @endif
                             </div>
 
                             <div class="applicant-info">
-                                <h4>
-                                    {{ $app->applicant->name ?? ($app->applicant->nama ?? 'Nama pelamar belum tersedia') }}
-                                </h4>
+                                <h4>{{ $name }}</h4>
 
                                 <p class="role">
-                                    {{ $app->jobListing->title ?? ($app->jobListing->nama_lowongan ?? 'Lowongan tidak tersedia') }}
+                                    <i class="{{ $jobIcon }}"></i>
+                                    {{ $job->title ?? ($job->nama_lowongan ?? 'Lowongan tidak tersedia') }}
                                 </p>
 
                                 <p class="requirements">

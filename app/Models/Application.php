@@ -20,12 +20,20 @@ class Application extends Model
         'meeting_type',
         'interview_notes',
         'rejection_note',
+        'viewed_at',
+        'reviewed_at',
+        'accepted_at',
+        'rejected_at',
     ];
 
     protected function casts(): array
     {
         return [
             'interview_date' => 'date',
+            'viewed_at' => 'datetime',
+            'reviewed_at' => 'datetime',
+            'accepted_at' => 'datetime',
+            'rejected_at' => 'datetime',
         ];
     }
 

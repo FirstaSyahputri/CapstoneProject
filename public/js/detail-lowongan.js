@@ -1,8 +1,10 @@
 
 document.addEventListener('DOMContentLoaded', function () {
+    const page = document.querySelector('.detail-lowongan-page');
     const form = document.getElementById('jobDetailForm');
     const toggleButton = document.getElementById('btnToggleEdit');
     const modal = document.getElementById('successModal');
+
     const confirmButton = document.getElementById('btnKonfirmasiSimpan');
     const cancelButton = document.getElementById('btnBatalSimpan');
 
@@ -13,54 +15,143 @@ document.addEventListener('DOMContentLoaded', function () {
     const errorMessage = document.getElementById('errorMsgDokumen');
 
     if (
-        !form || !toggleButton || !modal ||
-        !confirmButton || !cancelButton
+        !page ||
+        !form ||
+        !toggleButton ||
+        !modal ||
+        !confirmButton ||
+        !cancelButton
     ) {
-        console.error('Elemen form detail lowongan tidak ditemukan.');
+        console.error('Elemen detail lowongan tidak ditemukan.');
         return;
     }
 
     let isEditMode = false;
     let isSubmitting = false;
 
-    
-    function showResponseCard(message, type = 'error') {
-        let card = document.getElementById('responseMessageCard');
+    /*
+    |--------------------------------------------------------------------------
+    | MODE EDIT
+    |--------------------------------------------------------------------------
+    */
 
-        if (!card) {
-            card = document.createElement('div');
-            card.id = 'responseMessageCard';
-            card.className = 'response-message-card';
-            card.setAttribute('role', 'alert');
-            card.setAttribute('aria-live', 'assertive');
+    function enterEditMode() {
+        removeResponseMessage();
 
-            // Letakkan alert di bawah garis pembatas, sebelum form.
-            const page = document.querySelector('.detail-lowongan-page');
-            const formElement = document.getElementById('jobDetailForm');
+        page.querySelectorAll('.view-mode').forEach(function (element) {
+            element.hidden = true;
+        });
 
-            if (page && formElement) {
-                page.insertBefore(card, formElement);
-            } else if (page) {
-                page.prepend(card);
-            } else {
-                document.body.prepend(card);
-            }
+        page.querySelectorAll('.edit-mode').forEach(function (element) {
+            element.hidden = false;
+        });
+
+        toggleButton.textContent = 'Simpan';
+        toggleButton.classList.remove('btn-ubah');
+        toggleButton.classList.add('btn-simpan');
+
+        isEditMode = true;
+    }
+
+    function exitEditMode() {
+        page.querySelectorAll('.edit-mode').forEach(function (element) {
+            element.hidden = true;
+        });
+
+        page.querySelectorAll('.view-mode').forEach(function (element) {
+            element.hidden = false;
+        });
+
+        toggleButton.textContent = 'Ubah';
+        toggleButton.classList.remove('btn-simpan');
+        toggleButton.classList.add('btn-ubah');
+
+        isEditMode = false;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | MODAL KONFIRMASI SIMPAN
+    |--------------------------------------------------------------------------
+    */
+
+    function openSaveModal() {
+        modal.hidden = false;
+        modal.setAttribute('aria-hidden', 'false');
+
+        page.classList.add('modal-open');
+
+        confirmButton.disabled = false;
+        confirmButton.textContent = 'Ya, Simpan';
+
+        const modalCard = modal.querySelector('.modal-card');
+
+        if (modalCard) {
+            modalCard.focus();
+        }
+    }
+
+    function closeSaveModal() {
+        modal.hidden = true;
+        modal.setAttribute('aria-hidden', 'true');
+
+        page.classList.remove('modal-open');
+    }
+
+    toggleButton.addEventListener('click', function () {
+        if (isSubmitting) return;
+
+        if (!isEditMode) {
+            enterEditMode();
+            return;
         }
 
-        // Bersihkan konten lama.
-        card.replaceChildren();
-        card.className = `response-message-card ${type}`;
+        if (!form.reportValidity()) return;
 
-        const iconWrapper = document.createElement('div');
-        iconWrapper.className = 'response-message-icon';
+        if (!validateDocuments()) return;
+
+        openSaveModal();
+    });
+
+    cancelButton.addEventListener('click', closeSaveModal);
+
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal && !isSubmitting) {
+            closeSaveModal();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !modal.hidden && !isSubmitting) {
+            closeSaveModal();
+        }
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | NOTIFIKASI DI BAGIAN ATAS KONTEN
+    |--------------------------------------------------------------------------
+    */
+
+    function removeResponseMessage() {
+        const oldMessage = document.getElementById('responseMessageCard');
+
+        if (oldMessage) {
+            oldMessage.remove();
+        }
+    }
+
+    function showResponseCard(message, type = 'error') {
+        removeResponseMessage();
+
+        const card = document.createElement('div');
+        card.id = 'responseMessageCard';
+        card.className = `response-message-card ${type}`;
 
         const icon = document.createElement('i');
         icon.className = type === 'success'
             ? 'fa-solid fa-circle-check'
             : 'fa-solid fa-circle-exclamation';
-
-        icon.setAttribute('aria-hidden', 'true');
-        iconWrapper.appendChild(icon);
 
         const content = document.createElement('div');
         content.className = 'response-message-content';
@@ -68,56 +159,44 @@ document.addEventListener('DOMContentLoaded', function () {
         const heading = document.createElement('strong');
         heading.textContent = type === 'success'
             ? 'Berhasil!'
-            : 'Periksa kembali data Anda';
+            : 'Gagal menyimpan perubahan';
 
-        content.appendChild(heading);
-
-        // Tampilkan pesan utama.
-        const messageList = Array.isArray(message) ? message : [message];
-
-        if (messageList.length > 1) {
-            const list = document.createElement('ul');
-
-            messageList.forEach(function (item) {
-                const li = document.createElement('li');
-                li.textContent = item;
-                list.appendChild(li);
-            });
-
-            content.appendChild(list);
-        } else {
-            const paragraph = document.createElement('p');
-            paragraph.textContent = messageList[0] || '';
-            content.appendChild(paragraph);
-        }
+        const description = document.createElement('p');
+        description.textContent = message;
 
         const closeButton = document.createElement('button');
         closeButton.type = 'button';
         closeButton.className = 'response-message-close';
-        closeButton.innerHTML = '&times;';
-        closeButton.setAttribute('aria-label', 'Tutup pesan');
+        closeButton.textContent = '×';
+        closeButton.setAttribute('aria-label', 'Tutup notifikasi');
 
         closeButton.addEventListener('click', function () {
-            card.hidden = true;
+            card.remove();
         });
 
-        card.append(iconWrapper, content, closeButton);
-        card.hidden = false;
+        content.append(heading, description);
+        card.append(icon, content, closeButton);
 
-        // Pindahkan fokus ke alert agar mudah ditemukan.
-        card.setAttribute('tabindex', '-1');
-        card.focus({ preventScroll: true });
+        const dashboard = page.querySelector('.dashboard-container');
+        const header = dashboard.querySelector('.header-section');
+
+        dashboard.insertBefore(card, header.nextSibling);
+
+        card.scrollIntoView({
+            behavior: 'smooth',
+            block: 'nearest'
+        });
     }
 
-    function hideResponseCard() {
-        const card = document.getElementById('responseMessageCard');
-
-        if (card) {
-            card.hidden = true;
-        }
-    }
+    /*
+    |--------------------------------------------------------------------------
+    | DOKUMEN
+    |--------------------------------------------------------------------------
+    */
 
     function getDocumentInputs() {
+        if (!editContainer) return [];
+
         return Array.from(
             editContainer.querySelectorAll('input[name="dokumen[]"]')
         );
@@ -167,60 +246,158 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    toggleButton.addEventListener('click', function () {
-        hideResponseCard();
+    function validateDocuments() {
+        const inputs = getDocumentInputs();
 
-        if (!isEditMode) {
-            document.querySelectorAll(
-                '.detail-lowongan-page .view-mode'
-            ).forEach(function (element) {
-                element.hidden = true;
+        if (inputs.length < 1) {
+            showDocumentError('Minimal satu syarat dokumen harus tersedia.');
+            return false;
+        }
+
+        if (inputs.length > 10) {
+            showDocumentError('Maksimal 10 syarat dokumen.');
+            return false;
+        }
+
+        const names = inputs.map(function (input) {
+            return input.value.trim().toLowerCase();
+        });
+
+        if (names.some(name => name === '')) {
+            showDocumentError('Nama dokumen tidak boleh kosong.');
+            return false;
+        }
+
+        if (names.some(name => name.length > 30)) {
+            showDocumentError('Nama dokumen maksimal 30 karakter.');
+            return false;
+        }
+
+        if (new Set(names).size !== names.length) {
+            showDocumentError('Nama dokumen tidak boleh duplikat.');
+            return false;
+        }
+
+        hideDocumentError();
+        return true;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | MEMPERBARUI TAMPILAN DARI RESPONS SERVER
+    |--------------------------------------------------------------------------
+    */
+
+    function updateViewFromServer(job) {
+        const title = document.getElementById('view-nama');
+        const description = document.getElementById('view-deskripsi');
+        const quota = document.getElementById('view-batas');
+        const deadline = document.getElementById('view-deadline');
+        const salary = document.getElementById('view-gaji');
+        const address = document.getElementById('view-alamat');
+        const status = document.getElementById('view-status');
+
+        if (title) {
+            title.textContent = job.title ?? '';
+        }
+
+        if (description) {
+            description.textContent =
+                job.description || 'Belum ada deskripsi.';
+        }
+
+        if (quota) {
+            quota.textContent = job.quota ?? '';
+        }
+
+        if (deadline) {
+            if (job.deadline) {
+                const date = new Date(job.deadline + 'T00:00:00');
+
+                deadline.textContent = new Intl.DateTimeFormat('id-ID', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                }).format(date);
+            } else {
+                deadline.textContent = 'Belum ditentukan';
+            }
+        }
+
+        if (salary) {
+            salary.textContent = job.salary || 'Belum ditentukan';
+        }
+
+        if (address) {
+            address.textContent = job.address || 'Belum ditentukan';
+        }
+
+        if (status) {
+            const isActive =
+                job.status === true ||
+                job.status === 1 ||
+                job.status === '1';
+
+            status.textContent = isActive ? 'Aktif' : 'Nonaktif';
+
+            status.classList.toggle('status-aktif', isActive);
+            status.classList.toggle('status-nonaktif', !isActive);
+        }
+
+        /*
+         * Sinkronkan input dokumen dari data server.
+         */
+        if (editContainer && Array.isArray(job.syarat_dokumen)) {
+            editContainer.replaceChildren();
+
+            job.syarat_dokumen.forEach(function (documentData) {
+                const name = documentData.nama_dokumen;
+
+                const badge = document.createElement('span');
+                badge.className = 'doc-badge';
+
+                const label = document.createElement('span');
+
+                const icon = document.createElement('i');
+                icon.className = 'fa-solid fa-file-lines';
+                icon.setAttribute('aria-hidden', 'true');
+
+                label.append(icon, document.createTextNode(' ' + name));
+
+                const removeButton = document.createElement('button');
+                removeButton.type = 'button';
+                removeButton.className = 'remove-document';
+                removeButton.textContent = '×';
+                removeButton.setAttribute('aria-label', 'Hapus ' + name);
+
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = 'dokumen[]';
+                hiddenInput.value = name;
+
+                badge.append(label, removeButton, hiddenInput);
+                editContainer.appendChild(badge);
             });
-
-            document.querySelectorAll(
-                '.detail-lowongan-page .edit-mode'
-            ).forEach(function (element) {
-                element.hidden = false;
-            });
-
-            toggleButton.textContent = 'Simpan';
-            toggleButton.classList.remove('btn-ubah');
-            toggleButton.classList.add('btn-simpan');
-
-            isEditMode = true;
-            return;
         }
 
-        if (!form.reportValidity()) return;
+        refreshViewDocuments();
+    }
 
-        modal.hidden = false;
-        confirmButton.disabled = false;
-    });
-
-    cancelButton.addEventListener('click', function () {
-        modal.hidden = true;
-    });
-
-    modal.addEventListener('click', function (event) {
-        if (event.target === modal) {
-            modal.hidden = true;
-        }
-    });
-
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') {
-            modal.hidden = true;
-        }
-    });
+    /*
+    |--------------------------------------------------------------------------
+    | SIMPAN KE DATABASE
+    |--------------------------------------------------------------------------
+    */
 
     confirmButton.addEventListener('click', async function () {
         if (isSubmitting) return;
+
         if (!form.reportValidity()) return;
+
+        if (!validateDocuments()) return;
 
         isSubmitting = true;
         confirmButton.disabled = true;
-
-        const originalButtonText = confirmButton.textContent;
         confirmButton.textContent = 'Menyimpan...';
 
         try {
@@ -236,148 +413,106 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             });
 
-            if (response.redirected) {
-                showResponseCard(
-                    'Permintaan dialihkan oleh server. Sesi mungkin berakhir atau Anda perlu login kembali.',
-                    'error'
-                );
-
-                modal.hidden = true;
-                return;
-            }
-
-            const contentType = response.headers.get('content-type') || '';
+            const contentType =
+                response.headers.get('content-type') || '';
 
             let data = {};
 
             if (contentType.includes('application/json')) {
                 data = await response.json();
             } else {
-                const responseText = await response.text();
+                await response.text();
 
-                if (!response.ok) {
-                    showResponseCard(
-                        response.status === 401
-                            ? 'Sesi tidak valid atau Anda belum login.'
-                            : response.status === 403
-                                ? 'Anda tidak memiliki izin untuk mengubah lowongan ini.'
-                                : 'Perubahan gagal disimpan. Silakan periksa route dan controller.',
-                        'error'
-                    );
-
-                    modal.hidden = true;
-                    return;
-                }
-
-                showResponseCard(
-                    'Server mengembalikan respons yang tidak sesuai. Periksa controller update lowongan.',
-                    'error'
+                throw new Error(
+                    'Server tidak mengembalikan respons JSON. Periksa route dan controller update.'
                 );
-
-                modal.hidden = true;
-                return;
             }
 
-            
             if (!response.ok) {
-                let message = data.message || 'Perubahan gagal disimpan.';
-
-                if (response.status === 401) {
-                    message = 'Sesi tidak valid atau Anda belum login.';
-                } else if (response.status === 403) {
-                    message = 'Anda tidak memiliki izin untuk mengubah lowongan ini.';
-                } else if (response.status === 419) {
-                    message = 'Sesi atau token keamanan kedaluwarsa. Muat ulang halaman lalu coba lagi.';
-                } else if (response.status === 422) {
+                if (response.status === 422) {
                     const errors = Object.values(data.errors || {}).flat();
 
-                    message = errors.length
-                        ? errors
-                        : ['Periksa kembali data yang dimasukkan.'];
+                    showResponseCard(
+                        errors.length
+                            ? errors
+                            : [data.message || 'Periksa kembali data yang dimasukkan.'],
+                        'error'
+                    );
+                } else if (response.status === 419) {
+                    showResponseCard(
+                        'Sesi atau token keamanan kedaluwarsa. Muat ulang halaman lalu coba lagi.',
+                        'error'
+                    );
+                } else if (response.status === 403) {
+                    showResponseCard(
+                        'Anda tidak memiliki izin untuk mengubah lowongan ini.',
+                        'error'
+                    );
+                } else {
+                    showResponseCard(
+                        data.message || 'Perubahan gagal disimpan.',
+                        'error'
+                    );
                 }
 
-                showResponseCard(message, 'error');
-                modal.hidden = true;
+                closeSaveModal();
                 return;
             }
 
-
             /*
-             * Berhasil: perbarui tampilan tanpa reload halaman.
+             * Pastikan server mengirimkan data lowongan terbaru.
              */
-            const updated = data.job || data.lowongan || {};
-
-            const title = document.getElementById('view-nama');
-            const description = document.getElementById('view-deskripsi');
-            const quota = document.getElementById('view-batas');
-            const salary = document.getElementById('view-gaji');
-            const address = document.getElementById('view-alamat');
-
-            if (title && updated.title !== undefined) {
-                title.textContent = updated.title;
+            if (!data.job) {
+                throw new Error(
+                    'Server menyatakan berhasil, tetapi data lowongan terbaru tidak ditemukan.'
+                );
             }
 
-            if (description && updated.description !== undefined) {
-                description.textContent =
-                    updated.description || 'Belum ada deskripsi.';
-            }
+            updateViewFromServer(data.job);
 
-            if (quota && updated.quota !== undefined) {
-                quota.textContent = updated.quota;
-            }
-
-            if (salary && updated.salary !== undefined) {
-                salary.textContent = updated.salary || 'Belum ditentukan';
-            }
-
-            if (address && updated.address !== undefined) {
-                address.textContent = updated.address || 'Belum ditentukan';
-            }
-
-            refreshViewDocuments();
-
-            document.querySelectorAll(
-                '.detail-lowongan-page .edit-mode'
-            ).forEach(function (element) {
-                element.hidden = true;
-            });
-
-            document.querySelectorAll(
-                '.detail-lowongan-page .view-mode'
-            ).forEach(function (element) {
-                element.hidden = false;
-            });
-
-            toggleButton.textContent = 'Ubah';
-            toggleButton.classList.remove('btn-simpan');
-            toggleButton.classList.add('btn-ubah');
-
-            isEditMode = false;
-            modal.hidden = true;
+            closeSaveModal();
+            exitEditMode();
 
             showResponseCard(
-                data.message || 'Lowongan berhasil diperbarui.',
+                data.message || 'Perubahan lowongan berhasil disimpan!',
                 'success'
             );
+
         } catch (error) {
             console.error('Gagal menyimpan lowongan:', error);
 
+            closeSaveModal();
+
             showResponseCard(
-                'Terjadi gangguan koneksi atau server tidak dapat dihubungi. Perubahan belum dapat dipastikan tersimpan.',
+                error.message ||
+                'Terjadi gangguan saat menyimpan perubahan.',
                 'error'
             );
 
-            modal.hidden = true;
         } finally {
             isSubmitting = false;
             confirmButton.disabled = false;
-            confirmButton.textContent = originalButtonText;
+            confirmButton.textContent = 'Ya, Simpan';
         }
     });
 
     /*
-     * HAPUS DOKUMEN
+    |--------------------------------------------------------------------------
+    | BATAL / TUTUP MODAL
+    |--------------------------------------------------------------------------
+    */
+
+    /*
+     * Jika pengguna membatalkan konfirmasi, tetap berada di mode edit.
+     * Data yang sudah diketik tidak dihapus.
      */
+
+    /*
+    |--------------------------------------------------------------------------
+    | HAPUS DOKUMEN
+    |--------------------------------------------------------------------------
+    */
+
     if (editContainer) {
         editContainer.addEventListener('click', function (event) {
             const button = event.target.closest('.remove-document');
@@ -386,7 +521,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const badge = button.closest('.doc-badge');
 
-            if (badge) badge.remove();
+            if (badge) {
+                badge.remove();
+            }
 
             refreshViewDocuments();
             hideDocumentError();
@@ -394,8 +531,11 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     /*
-     * TAMBAH DOKUMEN
-     */
+    |--------------------------------------------------------------------------
+    | TAMBAH DOKUMEN
+    |--------------------------------------------------------------------------
+    */
+
     if (addDocumentButton && documentInput && editContainer) {
         addDocumentButton.addEventListener('click', function () {
             const name = documentInput.value.trim();
@@ -410,8 +550,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
+            if (getDocumentInputs().length >= 10) {
+                showDocumentError('Maksimal 10 syarat dokumen.');
+                return;
+            }
+
             const duplicate = getDocumentInputs().some(function (input) {
-                return input.value.trim().toLowerCase() === name.toLowerCase();
+                return input.value.trim().toLowerCase() ===
+                    name.toLowerCase();
             });
 
             if (duplicate) {
@@ -423,8 +569,8 @@ document.addEventListener('DOMContentLoaded', function () {
             badge.className = 'doc-badge';
 
             const label = document.createElement('span');
-            const icon = document.createElement('i');
 
+            const icon = document.createElement('i');
             icon.className = 'fa-solid fa-file-lines';
             icon.setAttribute('aria-hidden', 'true');
 
@@ -445,6 +591,7 @@ document.addEventListener('DOMContentLoaded', function () {
             editContainer.appendChild(badge);
 
             documentInput.value = '';
+
             hideDocumentError();
             refreshViewDocuments();
         });
@@ -456,4 +603,12 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
+
+    /*
+     * Pastikan status modal sesuai kondisi awal.
+     */
+    modal.hidden = true;
+    modal.setAttribute('aria-hidden', 'true');
+
+    page.classList.remove('modal-open');
 });

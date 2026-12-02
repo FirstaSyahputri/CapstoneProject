@@ -17,6 +17,7 @@ class JobListing extends Model
         'salary',
         'status',
         'icon',
+        'deadline',
     ];
 
     protected function casts(): array
@@ -24,6 +25,7 @@ class JobListing extends Model
         return [
             'quota' => 'integer',
             'status' => 'boolean',
+            'deadline' => 'date',
         ];
     }
 
