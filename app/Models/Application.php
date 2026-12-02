@@ -1,7 +1,7 @@
 <?php
-
 namespace App\Models;
 
+use App\Notifications\NewApplicationNotification;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -35,6 +35,22 @@ class Application extends Model
             'accepted_at' => 'datetime',
             'rejected_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::created(function (Application $application) {
+
+            $application->loadMissing('jobListing.recruiter');
+
+            $recruiter = $application->jobListing?->recruiter;
+
+            if ($recruiter) {
+                $recruiter->notify(
+                    new NewApplicationNotification($application)
+                );
+            }
+        });
     }
 
     public function jobListing(): BelongsTo
