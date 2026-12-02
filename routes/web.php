@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ApplicationStatusController;
+use App\Http\Controllers\JobListingController;
 use App\Http\Controllers\LamaranController;
 use App\Http\Controllers\NotificationController;
 use App\Models\User;
@@ -27,6 +28,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifikasi/{id}', [NotificationController::class, 'open'])->name('notifikasi.open');
     Route::post('/notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifikasi.readAll');
 
+    Route::post('/lowongan', [JobListingController::class, 'store'])->name('lowongan.store');
+
     Route::get('/lamaran/{application}', [LamaranController::class, 'show'])->name('lamaran.show');
 
     Route::patch('/pemilik/lamaran/{application}/status', [ApplicationStatusController::class, 'update'])
@@ -48,3 +51,4 @@ if (app()->environment('local')) {
         return redirect('/');
     });
 }
+

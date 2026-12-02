@@ -18,16 +18,19 @@ class ApplicationStatusController extends Controller
     {
         // Hanya pemilik lowongan terkait yang boleh mengubah status.
         abort_unless(
-            (int) $application->jobPosting->recruiter_id === (int) $request->user()->id,
+            (int) $application->jobListing->recruiter_id === (int) $request->user()->id,
             404
         );
 
         $data = $request->validate([
-            'status'             => ['required', Rule::in(array_keys(Application::STATUS_LABELS))],
+            'status'             => ['required', Rule::in(Application::STATUSES)],
             'interview_date'     => ['nullable', 'date'],
-            'interview_time'     => ['nullable', 'string', 'max:20'],
+            'interview_start_time' => ['nullable', 'date_format:H:i'],
+            'interview_end_time'   => ['nullable', 'date_format:H:i'],
             'interview_location' => ['nullable', 'string', 'max:255'],
+            'meeting_type'       => ['nullable', 'string', 'max:255'],
             'interview_notes'    => ['nullable', 'string', 'max:1000'],
+            'rejection_note'     => ['nullable', 'string', 'max:1000'],
         ]);
 
         $application->update($data);

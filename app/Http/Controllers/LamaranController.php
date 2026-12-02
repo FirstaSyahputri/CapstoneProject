@@ -17,7 +17,7 @@ class LamaranController extends Controller
         // Hanya pelamar yang bersangkutan yang boleh melihat lamarannya.
         abort_unless((int) $application->applicant_id === (int) $request->user()->id, 404);
 
-        $application->load('jobPosting.owner');
+        $application->load('jobListing.recruiter');
 
         return view('Seeker.detail-lamaran', compact('application'));
     }

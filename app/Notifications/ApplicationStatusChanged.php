@@ -18,24 +18,24 @@ class ApplicationStatusChanged extends Notification
 
     public function toDatabase(object $notifiable): array
     {
-        $app = $this->application->loadMissing('jobPosting.owner');
+        $app = $this->application->loadMissing('jobListing.recruiter');
 
-        $jobTitle = $app->jobPosting->title ?? 'Lowongan';
-        $company  = $app->jobPosting->owner->name ?? 'Perusahaan';
+        $jobTitle = $app->jobListing->title ?? 'Lowongan';
+        $company  = $app->jobListing->recruiter->name ?? 'Perusahaan';
         $label    = $app->statusLabel();
 
         $message = "Lamaran {$jobTitle} di {$company} kini berstatus: {$label}";
 
-        if ($app->status === 'interview' && $app->interview_date) {
+        if ($app->statusKey() === 'interview' && $app->interview_date) {
             $message .= ' ('.$app->interview_date->format('d M Y');
-            $message .= $app->interview_time ? ', '.$app->interview_time.')' : ')';
+            $message .= $app->interviewTimeRange() ? ', '.$app->interviewTimeRange().')' : ')';
         }
 
         return [
             'application_id' => $app->id,
             'job_title'      => $jobTitle,
             'company'        => $company,
-            'status'         => $app->status,
+            'status'         => $app->statusKey(),
             'status_label'   => $label,
             'message'        => $message,
             // Tujuan saat notifikasi ditekan: halaman detail lamaran (US-07).

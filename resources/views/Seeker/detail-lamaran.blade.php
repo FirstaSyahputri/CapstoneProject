@@ -44,17 +44,17 @@
     <main class="max-w-3xl mx-auto px-4 lg:px-8 py-6 space-y-4">
         <div class="bg-white rounded-2xl p-6 border border-blue-100 shadow-sm">
             <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Lamaran Saya</p>
-            <h1 class="text-xl font-bold text-slate-900 mt-1">{{ $application->jobPosting->title }}</h1>
-            <p class="text-xs text-slate-500 mt-0.5">{{ $application->jobPosting->owner->name }}</p>
+            <h1 class="text-xl font-bold text-slate-900 mt-1">{{ $application->jobListing->title }}</h1>
+            <p class="text-xs text-slate-500 mt-0.5">{{ $application->jobListing->recruiter->name }}</p>
 
             <div class="mt-4">
-                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full border {{ $badge[$application->status] ?? $badge['pending'] }}">
+                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full border {{ $badge[$application->statusKey()] ?? $badge['pending'] }}">
                     {{ $application->statusLabel() }}
                 </span>
             </div>
         </div>
 
-        @if ($application->status === 'interview')
+        @if ($application->statusKey() === 'interview')
             <div class="bg-white rounded-2xl p-6 border border-blue-100 shadow-sm">
                 <h2 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
                     <i class="fa-regular fa-calendar-check text-brand-600"></i> Jadwal Wawancara
@@ -64,12 +64,12 @@
                         <span class="text-[10px] text-slate-500 block">Tanggal &amp; Waktu</span>
                         <span class="font-bold text-slate-800">
                             {{ $application->interview_date?->format('d M Y') ?? '-' }}
-                            {{ $application->interview_time ? '('.$application->interview_time.')' : '' }}
+                            {{ $application->interviewTimeRange() ? '('.$application->interviewTimeRange().')' : '' }}
                         </span>
                     </div>
                     <div class="bg-brand-50 p-3 rounded-xl border border-blue-100">
                         <span class="text-[10px] text-slate-500 block">Tempat / Link</span>
-                        <span class="font-bold text-slate-800">{{ $application->interview_location ?? '-' }}</span>
+                        <span class="font-bold text-slate-800">{{ $application->interview_location ?? '-' }}{{ $application->meeting_type ? ' ('.$application->meeting_type.')' : '' }}</span>
                     </div>
                     <div class="bg-brand-50 p-3 rounded-xl border border-blue-100">
                         <span class="text-[10px] text-slate-500 block">Catatan dari Recruiter</span>
@@ -77,11 +77,11 @@
                     </div>
                 </div>
             </div>
-        @elseif ($application->status === 'rejected')
+        @elseif ($application->statusKey() === 'rejected')
             <div class="bg-white rounded-2xl p-6 border border-red-100 shadow-sm text-xs text-slate-600">
-                Terima kasih atas antusiasme dan partisipasi Anda. Tetap semangat!
+                {{ $application->rejection_note ?: 'Terima kasih atas antusiasme dan partisipasi Anda. Tetap semangat!' }}
             </div>
-        @elseif ($application->status === 'accepted')
+        @elseif ($application->statusKey() === 'accepted')
             <div class="bg-white rounded-2xl p-6 border border-emerald-100 shadow-sm text-xs text-slate-600">
                 Selamat, lamaran Anda diterima. Pemilik usaha akan menghubungi Anda.
             </div>
