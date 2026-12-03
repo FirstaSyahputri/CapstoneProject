@@ -1075,3 +1075,115 @@ body {
         min-height: calc(100vh - 58px);
     }
 }
+
+/* MODAL PENCARIAN ALAMAT RUMAH */
+
+.home-location-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(16, 32, 52, .65);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.home-location-modal[hidden] {
+    display: none !important;
+}
+
+.home-location-box {
+    width: 100%;
+    max-width: 520px;
+    background: #fff;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, .15);
+}
+
+.home-location-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.home-location-header h3 {
+    font-size: 17px;
+    margin: 6px 0;
+    color: #27364a;
+}
+
+.home-location-header p {
+    font-size: 10px;
+    color: #8794a6;
+    margin: 0;
+}
+
+.home-location-header button {
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 6px;
+    background: #f1f4f8;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.home-address-input {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 13px;
+    border: 1px solid #dce5ee;
+    border-radius: 7px;
+}
+
+.home-address-input i {
+    color: #8292a5;
+}
+
+.home-address-input input {
+    width: 100%;
+    border: none;
+    outline: none;
+    padding: 13px 0;
+    font-size: 12px;
+}
+
+.home-address-results {
+    max-height: 260px;
+    overflow-y: auto;
+    margin-top: 10px;
+}
+
+.address-result {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 12px;
+    border: none;
+    border-bottom: 1px solid #edf0f4;
+    background: white;
+    color: #42536a;
+    font-size: 11px;
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+.address-result:hover {
+    background: #edf5fc;
+    color: #2469a6;
+}
+
+.address-hint,
+.address-attribution {
+    color: #8995a5;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.address-attribution {
+    margin: 12px 0 0;
+}

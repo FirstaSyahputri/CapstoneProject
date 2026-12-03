@@ -138,105 +138,235 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     // ==================================
-    // GPS
+    // GPS - LOKASI SAAT INI
     // ==================================
 
     const gpsButton = document.getElementById('selectGpsLocation');
 
-    gpsButton.addEventListener('click', function () {
+    if (gpsButton) {
+        gpsButton.addEventListener('click', function () {
 
-        if (!navigator.geolocation) {
-            locationMessage.textContent =
-                'Browser Anda tidak mendukung GPS.';
-            return;
-        }
-
-        gpsButton.disabled = true;
-        gpsButton.innerHTML =
-            '<i class="fa-solid fa-spinner fa-spin"></i> Mengambil lokasi...';
-
-        navigator.geolocation.getCurrentPosition(
-
-            function (position) {
-
-                setLocation(
-                    position.coords.latitude,
-                    position.coords.longitude,
-                    'GPS',
-                    'Lokasi Saat Ini'
-                );
-
-                gpsButton.disabled = false;
-                gpsButton.innerHTML =
-                    '<i class="fa-solid fa-crosshairs"></i> Gunakan Lokasi Saat Ini';
-
-            },
-
-            function (error) {
-
+            if (!navigator.geolocation) {
                 locationMessage.textContent =
-                    'Lokasi gagal diakses. Pastikan izin GPS diberikan dan halaman menggunakan HTTPS atau localhost.';
-
-                gpsButton.disabled = false;
-                gpsButton.innerHTML =
-                    '<i class="fa-solid fa-crosshairs"></i> Gunakan Lokasi Saat Ini';
-
-            },
-
-            {
-                enableHighAccuracy: true,
-                timeout: 10000,
-                maximumAge: 0
+                    'Browser tidak mendukung fitur lokasi.';
+                return;
             }
 
-        );
+            let finished = false;
 
-    });
+            gpsButton.disabled = true;
+            gpsButton.innerHTML =
+                '<i class="fa-solid fa-spinner fa-spin"></i> Mengambil lokasi...';
+
+            locationMessage.textContent =
+                'Mohon izinkan akses lokasi pada browser Anda.';
+
+            const resetButton = () => {
+                gpsButton.disabled = false;
+                gpsButton.innerHTML =
+                    '<i class="fa-solid fa-crosshairs"></i> Gunakan Lokasi Saat Ini';
+            };
+
+            const watchdog = setTimeout(() => {
+                if (finished) return;
+
+                finished = true;
+                resetButton();
+
+                locationMessage.textContent =
+                    'GPS terlalu lama merespons. Periksa koneksi dan izin lokasi, lalu coba lagi.';
+            }, 20000);
+
+            navigator.geolocation.getCurrentPosition(
+
+                function (position) {
+                    if (finished) return;
+
+                    finished = true;
+                    clearTimeout(watchdog);
+
+                    setLocation(
+                        position.coords.latitude,
+                        position.coords.longitude,
+                        'GPS',
+                        'Lokasi Saat Ini'
+                    );
+
+                    resetButton();
+                },
+
+                function (error) {
+                    if (finished) return;
+
+                    finished = true;
+                    clearTimeout(watchdog);
+
+                    resetButton();
+
+                    const messages = {
+                        1: 'Izin lokasi ditolak. Aktifkan izin lokasi untuk situs localhost di pengaturan browser.',
+                        2: 'Posisi tidak tersedia. Aktifkan GPS atau periksa koneksi perangkat.',
+                        3: 'GPS membutuhkan waktu terlalu lama. Silakan coba kembali.'
+                    };
+
+                    locationMessage.textContent =
+                        messages[error.code] ||
+                        'Tidak dapat mengambil lokasi. Silakan coba kembali.';
+                },
+
+                {
+                    enableHighAccuracy: false,
+                    timeout: 15000,
+                    maximumAge: 60000
+                }
+            );
+        });
+    }
 
 
     // ==================================
-    // LOKASI RUMAH MANUAL
+    // PENCARIAN ALAMAT LOKASI RUMAH
     // ==================================
 
     const homeButton = document.getElementById('selectHomeLocation');
+    const homeModal = document.getElementById('homeLocationModal');
+    const homeSearch = document.getElementById('homeAddressSearch');
+    const homeResults = document.getElementById('homeAddressResults');
+    const closeHomeModal = document.getElementById('closeHomeModal');
 
-    homeButton.addEventListener('click', function () {
+    let searchController = null;
+    let searchDelay = null;
 
-        const latInput = prompt('Masukkan latitude lokasi rumah:');
+    function openHomeModal() {
+        homeModal.hidden = false;
+        homeSearch.value = '';
+        homeResults.innerHTML =
+            '<p class="address-hint">Ketik nama jalan, gedung, kelurahan, atau kota.</p>';
 
-        if (latInput === null) return;
+        setTimeout(() => homeSearch.focus(), 100);
+    }
 
-        const lngInput = prompt('Masukkan longitude lokasi rumah:');
+    function closeAddressModal() {
+        homeModal.hidden = true;
+    }
 
-        if (lngInput === null) return;
+    homeButton?.addEventListener('click', openHomeModal);
+    closeHomeModal?.addEventListener('click', closeAddressModal);
 
-        const lat = Number(latInput);
-        const lng = Number(lngInput);
+    homeModal?.addEventListener('click', function (event) {
+        if (event.target === homeModal) {
+            closeAddressModal();
+        }
+    });
 
-        if (
-            !Number.isFinite(lat) ||
-            !Number.isFinite(lng) ||
-            lat < -90 || lat > 90 ||
-            lng < -180 || lng > 180
-        ) {
-            alert('Koordinat tidak valid.');
+    homeSearch?.addEventListener('input', function () {
+
+        clearTimeout(searchDelay);
+
+        const keyword = this.value.trim();
+
+        if (keyword.length < 3) {
+            homeResults.innerHTML =
+                '<p class="address-hint">Masukkan minimal 3 karakter untuk mencari alamat.</p>';
             return;
         }
 
-        homeLocation = {
-            lat: lat,
-            lng: lng
-        };
+        searchDelay = setTimeout(async () => {
 
-        localStorage.setItem(homeKey, JSON.stringify(homeLocation));
+            if (searchController) {
+                searchController.abort();
+            }
 
-        setLocation(
-            lat,
-            lng,
-            'Lokasi Rumah',
-            'Lokasi Rumah Anda'
-        );
+            searchController = new AbortController();
 
+            homeResults.innerHTML =
+                '<p class="address-hint">Sedang mencari alamat...</p>';
+
+            try {
+
+                const url = new URL(
+                    'https://nominatim.openstreetmap.org/search'
+                );
+
+                url.searchParams.set('q', keyword);
+                url.searchParams.set('format', 'jsonv2');
+                url.searchParams.set('limit', '5');
+                url.searchParams.set('countrycodes', 'id');
+                url.searchParams.set('addressdetails', '1');
+
+                const response = await fetch(url, {
+                    signal: searchController.signal,
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Pencarian alamat gagal.');
+                }
+
+                const results = await response.json();
+
+                homeResults.innerHTML = '';
+
+                if (!results.length) {
+                    homeResults.innerHTML =
+                        '<p class="address-hint">Alamat tidak ditemukan. Coba gunakan kata kunci lain.</p>';
+                    return;
+                }
+
+                results.forEach(place => {
+
+                    const item = document.createElement('button');
+
+                    item.type = 'button';
+                    item.className = 'address-result';
+                    item.textContent = place.display_name;
+
+                    item.addEventListener('click', function () {
+
+                        const lat = Number(place.lat);
+                        const lng = Number(place.lon);
+
+                        if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+                            locationMessage.textContent =
+                                'Koordinat alamat tidak valid.';
+                            return;
+                        }
+
+                        homeLocation = {
+                            lat,
+                            lng,
+                            address: place.display_name
+                        };
+
+                        localStorage.setItem(
+                            homeKey,
+                            JSON.stringify(homeLocation)
+                        );
+
+                        setLocation(
+                            lat,
+                            lng,
+                            'Lokasi Rumah',
+                            place.display_name
+                        );
+
+                        closeAddressModal();
+                    });
+
+                    homeResults.appendChild(item);
+                });
+
+            } catch (error) {
+
+                if (error.name === 'AbortError') return;
+
+                homeResults.innerHTML =
+                    '<p class="address-hint">Pencarian alamat tidak dapat dilakukan. Periksa koneksi internet dan coba lagi.</p>';
+            }
+
+        }, 700);
     });
 
 

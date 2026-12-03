@@ -314,6 +314,12 @@
 
                 @endforelse
 
+                <div id="noJobResult" class="empty-jobs" hidden>
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <h3>Lowongan tidak ditemukan</h3>
+                <p>Coba gunakan kata kunci atau filter jarak lainnya.</p>
+            </div>
+
             </div>
 
 
@@ -435,6 +441,45 @@
 
 </div>
 
+<!-- MODAL PENCARIAN ALAMAT RUMAH -->
+<div class="home-location-modal" id="homeLocationModal" hidden>
+
+    <div class="home-location-box">
+
+        <div class="home-location-header">
+            <div>
+                <span class="section-eyebrow">HOME LOCATION</span>
+                <h3>Atur Lokasi Rumah</h3>
+                <p>Cari alamat rumah Anda untuk menghitung jarak lowongan.</p>
+            </div>
+
+            <button type="button" id="closeHomeModal">&times;</button>
+        </div>
+
+        <div class="home-address-input">
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <input
+                type="search"
+                id="homeAddressSearch"
+                placeholder="Contoh: Jalan Sudirman, Jakarta..."
+                autocomplete="off"
+            >
+        </div>
+
+        <div id="homeAddressResults" class="home-address-results">
+            <p class="address-hint">
+                Ketik alamat yang ingin Anda cari.
+            </p>
+        </div>
+
+        <p class="address-attribution">
+            Pencarian alamat menggunakan OpenStreetMap.
+        </p>
+
+    </div>
+
+</div>
 
 <!-- MODAL DETAIL LOKASI -->
 <div class="seeker-location-modal" id="jobLocationModal" hidden>
