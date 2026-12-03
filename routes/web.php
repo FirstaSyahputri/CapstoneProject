@@ -1,22 +1,16 @@
+
 <?php
+
+use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Recruiter\LowonganController;
 use App\Http\Controllers\Recruiter\PelamarController;
 use App\Http\Controllers\Recruiter\StatusLamaranController;
 use App\Http\Controllers\Recruiter\DashboardController;
 use App\Http\Controllers\Recruiter\RecruiterJobController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Recruiter\PesanController;
+
 use App\Http\Controllers\Candidate\NotificationController;
-
-// ==================================================
-// ROUTE LOWONGAN DAN PELAMAR
-// ==================================================
-
-Route::get('/buat-lowongan', [LowonganController::class, 'create'])
-    ->name('buat-lowongan');
-
-Route::get('/daftar-pelamar', [PelamarController::class, 'index'])
-    ->name('recruiter.pelamar');
 
 
 // ==================================================
@@ -34,10 +28,12 @@ Route::get('/', function () {
 
 Route::prefix('recruiter')
     ->name('recruiter.')
-    ->middleware('auth')
     ->group(function () {
 
-        // Dashboard
+        // ==========================================
+        // DASHBOARD
+        // ==========================================
+
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->name('dashboard');
 
@@ -85,16 +81,10 @@ Route::prefix('recruiter')
 
         Route::get('/notifikasi/{notification}', function ($notification) {
 
-            // Mengambil notifikasi milik recruiter yang sedang login
-            $notifikasi = auth()->user()
-                ->notifications()
-                ->where('id', $notification)
-                ->firstOrFail();
+            $notifikasi = \Illuminate\Notifications\DatabaseNotification::findOrFail($notification);
 
-            // Menandai notifikasi sebagai sudah dibaca
             $notifikasi->markAsRead();
 
-            // Mengarahkan recruiter ke halaman tujuan
             return redirect(
                 $notifikasi->data['url']
                 ?? route('recruiter.pelamar.index')
@@ -104,13 +94,21 @@ Route::prefix('recruiter')
 
 
         // ==========================================
-        // PESAN SAYA
+        // PESAN SAYA RECRUITER
         // ==========================================
 
-        Route::view('/pesan', 'Recruiter.placeholder', [
-            'title' => 'Pesan Saya',
-            'description' => 'Fitur pesan akan dikembangkan pada tahap berikutnya.',
-        ])->name('pesan.index');
+        Route::get('/pesan', [PesanController::class, 'index'])
+            ->name('pesan.index');
+
+        // Mengirim undangan wawancara
+        Route::post('/pesan/{application}/undangan-wawancara', [PesanController::class, 'sendInterviewInvitation'])
+            ->whereNumber('application')
+            ->name('pesan.undangan.store');
+
+        // Detail riwayat pesan
+        Route::get('/pesan/{application}', [PesanController::class, 'show'])
+            ->whereNumber('application')
+            ->name('pesan.show');
 
     });
 
@@ -118,6 +116,12 @@ Route::prefix('recruiter')
 // ==================================================
 // ROUTE TAMBAHAN
 // ==================================================
+
+Route::get('/buat-lowongan', [LowonganController::class, 'create'])
+    ->name('buat-lowongan');
+
+Route::get('/daftar-pelamar', [PelamarController::class, 'index'])
+    ->name('recruiter.pelamar');
 
 Route::get('/dashboard-penyedia', [DashboardController::class, 'index'])
     ->name('dashboard-penyedia');
@@ -132,23 +136,44 @@ Route::put('/lowongan-saya/{jobListing}', [RecruiterJobController::class, 'updat
 Route::delete('/lowongan-saya/{jobListing}', [RecruiterJobController::class, 'destroy'])
     ->whereNumber('jobListing')
     ->name('recruiter.job.delete');
+
+
 // ==================================================
-// ROUTE NOTIFIKASI KANDIDAT (PENGUJIAN)
+// ROUTE KANDIDAT
 // ==================================================
 
 Route::prefix('candidate')
     ->name('candidate.')
     ->group(function () {
 
-        // Daftar notifikasi kandidat
+        // ==========================================
+        // NOTIFIKASI KANDIDAT
+        // ==========================================
+
         Route::get('/notifikasi', [NotificationController::class, 'index'])
             ->name('notifikasi.index');
 
-        // Tandai notifikasi sebagai sudah dibaca
         Route::get('/notifikasi/{notification}', [NotificationController::class, 'read'])
             ->name('notifikasi.baca');
-        
-        // Detail lamaran kandidat
+
+
+        // ==========================================
+        // PESAN KANDIDAT
+        // ==========================================
+
+        Route::get('/pesan', [NotificationController::class, 'messages'])
+            ->name('pesan.index');
+
+        Route::get('/pesan/{application}', [NotificationController::class, 'showMessage'])
+            ->whereNumber('application')
+            ->name('pesan.show');
+
+
+        // ==========================================
+        // DETAIL LAMARAN KANDIDAT
+        // ==========================================
+
         Route::get('/lamaran/{application}', [NotificationController::class, 'showApplication'])
             ->name('lamaran.detail');
+
     });

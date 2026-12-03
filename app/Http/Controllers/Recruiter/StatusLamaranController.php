@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Recruiter;
 
 use App\Http\Controllers\Controller;
 use App\Models\Application;
+use App\Models\ApplicationMessage;
 use App\Notifications\ApplicationStatusNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,10 +15,8 @@ class StatusLamaranController extends Controller
 {
     public function update(Request $request, Application $application)
     {
-        // Simpan status sebelumnya sebelum diperbarui.
         $previousStatus = (string) $application->status;
 
-        // Aturan dasar perubahan status.
         $rules = [
             'status' => [
                 'required',
@@ -38,7 +37,6 @@ class StatusLamaranController extends Controller
             ],
         ];
 
-        // Periksa apakah form mengirimkan jadwal wawancara.
         $hasInterviewSchedule = $request->has('interview_date')
             || $request->has('interview_start_time')
             || $request->has('interview_end_time')
@@ -90,18 +88,17 @@ class StatusLamaranController extends Controller
             $hasInterviewSchedule,
             $now
         ) {
-            // Kunci data lowongan agar perubahan status tetap konsisten.
             DB::table('job_listings')
                 ->where('id', $application->job_listing_id)
                 ->lockForUpdate()
                 ->first();
 
-            // Ambil data lamaran yang sedang diperbarui.
             $currentApplication = Application::whereKey($application->id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // Periksa apakah lowongan sudah memiliki pelamar diterima.
+            $previousCurrentStatus = (string) $currentApplication->status;
+
             if ($status === 'accepted') {
                 $otherAccepted = Application::where(
                     'job_listing_id',
@@ -118,10 +115,8 @@ class StatusLamaranController extends Controller
                 }
             }
 
-            // Perbarui status lamaran.
             $currentApplication->status = $status;
 
-            // Catat waktu perubahan status.
             if ($status === 'viewed' && !$currentApplication->viewed_at) {
                 $currentApplication->viewed_at = $now;
             }
@@ -149,7 +144,6 @@ class StatusLamaranController extends Controller
                     $data['rejection_note'] ?? null;
             }
 
-            // Simpan jadwal wawancara jika status interview.
             if ($status === 'interview') {
                 if ($hasInterviewSchedule) {
                     $currentApplication->interview_date =
@@ -176,10 +170,21 @@ class StatusLamaranController extends Controller
 
                 $currentApplication->save();
 
+                // Buat pesan undangan setelah jadwal wawancara disimpan.
+                if ($hasInterviewSchedule) {
+                    $this->createStatusMessage(
+                        $currentApplication,
+                        'interview'
+                    );
+                } elseif ($previousCurrentStatus !== 'interview') {
+                    // Status wawancara sudah dipilih, tetapi jadwal belum lengkap.
+                    // Pesan undangan dibuat setelah jadwal dilengkapi.
+                }
+
                 return;
             }
 
-            // Kosongkan jadwal wawancara jika status bukan interview.
+            // Kosongkan jadwal jika status bukan wawancara.
             $currentApplication->interview_date = null;
             $currentApplication->interview_time = null;
             $currentApplication->interview_start_time = null;
@@ -189,6 +194,15 @@ class StatusLamaranController extends Controller
             $currentApplication->interview_notes = null;
 
             $currentApplication->save();
+
+            // Simpan pesan ketika status lamaran benar-benar berubah.
+            if ($previousCurrentStatus !== $status) {
+                $this->createStatusMessage(
+                    $currentApplication,
+                    $status,
+                    $data['rejection_note'] ?? null
+                );
+            }
 
             // Jika pelamar diterima, tolak pelamar lainnya.
             if ($status === 'accepted') {
@@ -211,22 +225,26 @@ class StatusLamaranController extends Controller
                         $other->rejection_note =
                             'Lowongan telah menerima pelamar lain.';
                         $other->save();
+
+                        // Buat pesan untuk kandidat yang otomatis ditolak.
+                        $this->createStatusMessage(
+                            $other,
+                            'rejected',
+                            $other->rejection_note
+                        );
                     }
                 }
             }
         });
 
-        // Perbarui data lamaran setelah transaksi selesai.
         $application->refresh();
 
-        // Kirim notifikasi jika status berubah.
+        // Notifikasi lama tetap dikirim kepada kandidat.
         $this->sendStatusNotification(
             $application,
             $previousStatus
         );
 
-        // Jika status interview belum memiliki jadwal,
-        // tampilkan form untuk melengkapi jadwal wawancara.
         if ($status === 'interview' && !$hasInterviewSchedule) {
             return redirect()
                 ->route('recruiter.pelamar.show', $application)
@@ -237,7 +255,6 @@ class StatusLamaranController extends Controller
                 ->with('open_interview_modal', true);
         }
 
-        // Pesan keberhasilan berdasarkan status.
         $message = match ($status) {
             'accepted' => 'Pelamar berhasil diterima. Pelamar lainnya otomatis ditolak.',
             'rejected' => 'Lamaran berhasil ditolak.',
@@ -251,21 +268,106 @@ class StatusLamaranController extends Controller
     }
 
     /**
+     * Membuat pesan otomatis berdasarkan status lamaran.
+     */
+    private function createStatusMessage(
+        Application $application,
+        string $status,
+        ?string $rejectionNote = null
+    ): void {
+        $application->loadMissing('jobListing');
+
+        $jobTitle = $application->jobListing?->title
+            ?? 'Lowongan Pekerjaan';
+
+        $statusLabels = [
+            'Diproses' => 'Diproses',
+            'pending' => 'Menunggu',
+            'viewed' => 'Telah Dilihat',
+            'review' => 'Sedang Ditinjau',
+            'accepted' => 'Diterima',
+            'rejected' => 'Ditolak',
+        ];
+
+        if ($status === 'interview') {
+            $date = $application->interview_date?->format('d-m-Y');
+            $startTime = $application->interview_start_time;
+            $endTime = $application->interview_end_time;
+
+            $meetingType = $application->meeting_type === 'online'
+                ? 'Online'
+                : 'Offline';
+
+            $title = 'Undangan Wawancara';
+
+            $body = "Kamu mendapatkan undangan wawancara untuk posisi {$jobTitle}. "
+                . "Wawancara akan dilaksanakan pada {$date}, "
+                . "pukul {$startTime} - {$endTime}. "
+                . "Metode wawancara: {$meetingType}. "
+                . "Lokasi atau tautan: {$application->interview_location}.";
+
+            if ($application->interview_notes) {
+                $body .= ' Catatan: ' . $application->interview_notes;
+            }
+
+            $messageType = 'interview_invitation';
+
+            $metadata = [
+                'interview_date' => $application->interview_date?->format('Y-m-d'),
+                'interview_start_time' => $startTime,
+                'interview_end_time' => $endTime,
+                'meeting_type' => $application->meeting_type,
+                'interview_location' => $application->interview_location,
+                'interview_notes' => $application->interview_notes,
+            ];
+        } else {
+            $statusLabel = $statusLabels[$status] ?? $status;
+
+            $title = match ($status) {
+                'accepted' => 'Lamaran Diterima',
+                'rejected' => 'Informasi Penolakan Lamaran',
+                default => 'Pembaruan Status Lamaran',
+            };
+
+            $body = "Status lamaran kamu untuk posisi {$jobTitle} "
+                . "telah diperbarui menjadi {$statusLabel}.";
+
+            if ($status === 'rejected' && $rejectionNote) {
+                $body .= ' Keterangan: ' . $rejectionNote;
+            }
+
+            $messageType = 'status_update';
+
+            $metadata = [
+                'status' => $status,
+                'status_label' => $statusLabel,
+                'rejection_note' => $rejectionNote,
+            ];
+        }
+
+        ApplicationMessage::create([
+            'application_id' => $application->id,
+            'sender_type' => 'recruiter',
+            'message_type' => $messageType,
+            'title' => $title,
+            'body' => $body,
+            'metadata' => $metadata,
+        ]);
+    }
+
+    /**
      * Mengirim notifikasi perubahan status kepada kandidat.
      */
     private function sendStatusNotification(
         Application $application,
         string $previousStatus
     ): void {
-        // Hindari notifikasi jika status tidak berubah.
         if ($previousStatus === (string) $application->status) {
             return;
         }
 
-        // Ambil data kandidat.
         $application->loadMissing('applicant');
 
-        // Kirim notifikasi ke kandidat.
         $application->applicant?->notify(
             new ApplicationStatusNotification(
                 $application,

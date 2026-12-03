@@ -62,4 +62,51 @@ class NotificationController extends Controller
             'application' => $applicationData
         ]);
     }
+
+    // Menampilkan daftar pesan kandidat
+    public function messages()
+    {
+        $candidate = User::findOrFail(2);
+
+        $applications = Application::with([
+            'jobListing',
+            'messages' => function ($query) {
+                $query->latest();
+            },
+        ])
+            ->where('applicant_id', $candidate->id)
+            ->whereHas('messages')
+            ->withMax('messages', 'created_at')
+            ->orderByDesc('messages_max_created_at')
+            ->paginate(10);
+
+        return view(
+            'Candidate.messages.index',
+            compact('applications')
+        );
+    }
+
+
+    // Menampilkan detail riwayat pesan kandidat
+    public function showMessage(string $application)
+    {
+        $candidate = User::findOrFail(2);
+
+        $applicationData = Application::with([
+            'jobListing',
+            'messages' => function ($query) {
+                $query->orderBy('created_at', 'asc');
+            },
+        ])
+            ->where('id', $application)
+            ->where('applicant_id', $candidate->id)
+            ->whereHas('messages')
+            ->firstOrFail();
+
+        return view(
+            'Candidate.messages.show',
+            ['application' => $applicationData]
+        );
+    }
+
 }

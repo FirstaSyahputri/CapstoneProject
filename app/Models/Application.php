@@ -67,4 +67,9 @@ class Application extends Model
     {
         return $this->hasMany(ApplicationDocument::class);
     }
+
+    public function messages(): HasMany
+    {
+        return $this->hasMany(ApplicationMessage::class);
+    }
 }
