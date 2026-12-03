@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ApplicationStatusController;
+use App\Http\Controllers\DevMasukController;
 use App\Http\Controllers\JobListingController;
 use App\Http\Controllers\LamaranController;
 use App\Http\Controllers\NotificationController;
@@ -36,19 +37,26 @@ Route::middleware('auth')->group(function () {
         ->name('pemilik.lamaran.status');
 });
 
-// SEMENTARA: login test untuk pengujian. HAPUS setelah login asli (US-02) tersedia.
+// SEMENTARA: login pura-pura untuk pengujian. HAPUS setelah login asli (US-02) tersedia.
 // Hanya aktif jika APP_ENV=local.
 if (app()->environment('local')) {
+    // Halaman pilih akun (login simulasi). Buka: /dev
+    Route::get('/dev', [DevMasukController::class, 'index'])->name('dev.masuk');
+
     Route::get('/dev-login/{user}', function (User $user) {
         Auth::login($user);
-        return redirect()->route('notifikasi.index');
+        // Pemilik -> daftar pelamar di /dev; pelamar -> notifikasi.
+        return $user->role === 'recruiter'
+            ? redirect()->route('dev.masuk')
+            : redirect()->route('notifikasi.index');
     });
 
     Route::get('/dev-logout', function (Request $request) {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect('/');
+        return redirect()->route('dev.masuk');
     });
 }
+
 
