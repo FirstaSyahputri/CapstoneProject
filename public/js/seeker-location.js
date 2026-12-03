@@ -1,1696 +1,655 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    'use strict';
-
-    // =====================================================
-    // 1. ELEMENT HALAMAN
-    // =====================================================
+    const jobCards = Array.from(
+        document.querySelectorAll('.seeker-job-card')
+    );
 
     const jobList = document.getElementById('jobList');
+    const jobSearch = document.getElementById('jobSearch');
+    const jobCount = document.getElementById('jobCount');
+    const noJobResult = document.getElementById('noJobResult');
 
-    if (!jobList) return;
+    const locationLabel = document.getElementById('currentLocationLabel');
+    const sourceLabel = document.getElementById('locationSourceLabel');
+    const locationMessage = document.getElementById('locationMessage');
 
-    const jobCards = Array.from(
-        jobList.querySelectorAll('.seeker-job-card')
-    );
-
-    const locationLabel = document.getElementById(
-        'currentLocationLabel'
-    );
-
-    const sourceLabel = document.getElementById(
-        'locationSourceLabel'
-    );
-
-    const locationMessage = document.getElementById(
-        'locationMessage'
-    );
-
-    const gpsButton = document.getElementById(
-        'selectGpsLocation'
-    );
-
-    const homeButton = document.getElementById(
-        'selectHomeLocation'
-    );
-
-    const searchInput = document.getElementById(
-        'jobSearch'
-    );
-
-    const modal = document.getElementById(
-        'jobLocationModal'
-    );
-
-    const closeModalButton = document.getElementById(
-        'closeJobLocation'
-    );
-
-    const previewMapElement = document.getElementById(
-        'jobPreviewMap'
-    );
-
-    const locationJobAddress = document.getElementById(
-        'locationJobAddress'
-    );
-
-    const modalJobDistance = document.getElementById(
-        'modalJobDistance'
-    );
-
-    const modalLocationSource = document.getElementById(
-        'modalLocationSource'
-    );
-
-    const openFullMap = document.getElementById(
-        'openFullMap'
-    );
-
-    const openJobDetail = document.getElementById(
-        'openJobDetail'
-    );
-
-
-    // =====================================================
-    // 2. STATE DAN KONFIGURASI
-    // =====================================================
-
-    const STORAGE = {
-        home: 'jobskuy_home_location',
-        active: 'jobskuy_active_location',
-        savedJobs: 'jobskuy_saved_jobs'
-    };
+    const modal = document.getElementById('jobLocationModal');
+    const closeModal = document.getElementById('closeJobLocation');
 
     let userLocation = null;
-
     let locationSource = null;
+    let selectedFilter = 0;
+    let selectedTab = 'recommended';
+    let activeMap = null;
 
-    let maxDistance = 0;
+    const homeKey = 'jobskuy_home_location';
+    const activeKey = 'jobskuy_active_location';
 
-    let activeTab = 'recommended';
+    let homeLocation = null;
 
-    let searchQuery = '';
-
-    let previewMap = null;
-
-    let jobMarker = null;
-
-    let userMarker = null;
-
-
-    // =====================================================
-    // 3. LOCAL STORAGE
-    // =====================================================
-
-    function readStorage(key, fallback = null) {
-
-        try {
-
-            const value = localStorage.getItem(key);
-
-            return value ? JSON.parse(value) : fallback;
-
-        } catch (error) {
-
-            console.warn(
-                'Gagal membaca penyimpanan:',
-                error
-            );
-
-            return fallback;
-        }
+    try {
+        homeLocation = JSON.parse(localStorage.getItem(homeKey));
+    } catch (error) {
+        homeLocation = null;
     }
 
 
-    function writeStorage(key, value) {
+    // ==================================
+    // HITUNG JARAK HAVERSINE
+    // ==================================
 
-        try {
-
-            localStorage.setItem(
-                key,
-                JSON.stringify(value)
-            );
-
-            return true;
-
-        } catch (error) {
-
-            console.warn(
-                'Gagal menyimpan data:',
-                error
-            );
-
-            return false;
-        }
-    }
-
-
-    // =====================================================
-    // 4. VALIDASI KOORDINAT
-    // =====================================================
-
-    function isValidCoordinate(lat, lng) {
-
-        return (
-            Number.isFinite(Number(lat)) &&
-            Number.isFinite(Number(lng)) &&
-            Number(lat) >= -90 &&
-            Number(lat) <= 90 &&
-            Number(lng) >= -180 &&
-            Number(lng) <= 180
-        );
-
-    }
-
-
-    function normalizeLocation(location) {
-
-        if (
-            !location ||
-            !isValidCoordinate(
-                location.lat,
-                location.lng
-            )
-        ) {
-            return null;
-        }
-
-        return {
-
-            lat: Number(location.lat),
-
-            lng: Number(location.lng),
-
-            label: location.label || '',
-
-            source: location.source || ''
-
-        };
-
-    }
-
-
-    // =====================================================
-    // 5. PERHITUNGAN JARAK HAVERSINE
-    // =====================================================
-
-    function calculateDistance(
-        lat1,
-        lng1,
-        lat2,
-        lng2
-    ) {
-
-        if (
-            !isValidCoordinate(lat1, lng1) ||
-            !isValidCoordinate(lat2, lng2)
-        ) {
-            return null;
-        }
+    function calculateDistance(lat1, lon1, lat2, lon2) {
 
         const R = 6371;
 
-        const rad = value =>
-            value * Math.PI / 180;
-
-        const dLat = rad(lat2 - lat1);
-
-        const dLng = rad(lng2 - lng1);
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
 
         const a =
-
             Math.sin(dLat / 2) ** 2 +
+            Math.cos(lat1 * Math.PI / 180) *
+            Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) ** 2;
 
-            Math.cos(rad(lat1)) *
-
-            Math.cos(rad(lat2)) *
-
-            Math.sin(dLng / 2) ** 2;
-
-        const boundedA = Math.min(
-            1,
-            Math.max(0, a)
+        const c = 2 * Math.atan2(
+            Math.sqrt(a),
+            Math.sqrt(1 - a)
         );
 
-        return 2 * R * Math.atan2(
-
-            Math.sqrt(boundedA),
-
-            Math.sqrt(1 - boundedA)
-
-        );
-
+        return R * c;
     }
 
 
-    function formatDistance(distance) {
+    // ==================================
+    // HITUNG JARAK SEMUA LOWONGAN
+    // ==================================
 
-        if (!Number.isFinite(distance)) {
-            return 'Jarak belum tersedia';
-        }
+    function updateDistances() {
 
-        if (distance < 1) {
+        jobCards.forEach(card => {
 
-            return (
-                Math.round(distance * 1000) +
-                ' m dari lokasi Anda'
-            );
+            const jobLat = Number(card.dataset.lat);
+            const jobLng = Number(card.dataset.lng);
 
-        }
+            let distance = null;
 
-        return (
-            distance.toFixed(1) +
-            ' km dari lokasi Anda'
-        );
+            if (
+                userLocation &&
+                Number.isFinite(jobLat) &&
+                Number.isFinite(jobLng)
+            ) {
+                distance = calculateDistance(
+                    userLocation.lat,
+                    userLocation.lng,
+                    jobLat,
+                    jobLng
+                );
+            }
 
+            card.dataset.distance = distance !== null
+                ? distance
+                : '';
+
+            const distanceElement = card.querySelector('[data-distance]');
+
+            if (distanceElement) {
+
+                distanceElement.textContent = distance !== null
+                    ? distance.toFixed(1) + ' km dari lokasi Anda'
+                    : 'Aktifkan lokasi untuk melihat jarak';
+
+            }
+
+        });
+
+        renderJobs();
     }
 
 
-    // =====================================================
-    // 6. MENDAPATKAN KOORDINAT LOWONGAN
-    // =====================================================
+    // ==================================
+    // SET LOKASI PENCARI KERJA
+    // ==================================
 
-    function getJobCoordinates(card) {
+    function setLocation(lat, lng, source, label) {
 
-        const lat = Number(card.dataset.lat);
+        userLocation = {
+            lat: Number(lat),
+            lng: Number(lng)
+        };
 
-        const lng = Number(card.dataset.lng);
+        locationSource = source;
 
-        if (!isValidCoordinate(lat, lng)) {
-            return null;
+        localStorage.setItem(activeKey, JSON.stringify({
+            lat: userLocation.lat,
+            lng: userLocation.lng,
+            source: source,
+            label: label
+        }));
+
+        locationLabel.textContent = label;
+        sourceLabel.textContent = 'Sumber: ' + source;
+
+        locationMessage.textContent =
+            'Jarak lowongan berhasil dihitung berdasarkan lokasi Anda.';
+
+        updateDistances();
+    }
+
+
+    // ==================================
+    // GPS
+    // ==================================
+
+    const gpsButton = document.getElementById('selectGpsLocation');
+
+    gpsButton.addEventListener('click', function () {
+
+        if (!navigator.geolocation) {
+            locationMessage.textContent =
+                'Browser Anda tidak mendukung GPS.';
+            return;
         }
 
-        return {
+        gpsButton.disabled = true;
+        gpsButton.innerHTML =
+            '<i class="fa-solid fa-spinner fa-spin"></i> Mengambil lokasi...';
+
+        navigator.geolocation.getCurrentPosition(
+
+            function (position) {
+
+                setLocation(
+                    position.coords.latitude,
+                    position.coords.longitude,
+                    'GPS',
+                    'Lokasi Saat Ini'
+                );
+
+                gpsButton.disabled = false;
+                gpsButton.innerHTML =
+                    '<i class="fa-solid fa-crosshairs"></i> Gunakan Lokasi Saat Ini';
+
+            },
+
+            function (error) {
+
+                locationMessage.textContent =
+                    'Lokasi gagal diakses. Pastikan izin GPS diberikan dan halaman menggunakan HTTPS atau localhost.';
+
+                gpsButton.disabled = false;
+                gpsButton.innerHTML =
+                    '<i class="fa-solid fa-crosshairs"></i> Gunakan Lokasi Saat Ini';
+
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+            }
+
+        );
+
+    });
+
+
+    // ==================================
+    // LOKASI RUMAH MANUAL
+    // ==================================
+
+    const homeButton = document.getElementById('selectHomeLocation');
+
+    homeButton.addEventListener('click', function () {
+
+        const latInput = prompt('Masukkan latitude lokasi rumah:');
+
+        if (latInput === null) return;
+
+        const lngInput = prompt('Masukkan longitude lokasi rumah:');
+
+        if (lngInput === null) return;
+
+        const lat = Number(latInput);
+        const lng = Number(lngInput);
+
+        if (
+            !Number.isFinite(lat) ||
+            !Number.isFinite(lng) ||
+            lat < -90 || lat > 90 ||
+            lng < -180 || lng > 180
+        ) {
+            alert('Koordinat tidak valid.');
+            return;
+        }
+
+        homeLocation = {
             lat: lat,
             lng: lng
         };
 
-    }
+        localStorage.setItem(homeKey, JSON.stringify(homeLocation));
+
+        setLocation(
+            lat,
+            lng,
+            'Lokasi Rumah',
+            'Lokasi Rumah Anda'
+        );
+
+    });
 
 
-    function getJobDistance(card) {
+    // ==================================
+    // PULIHKAN LOKASI SEBELUMNYA
+    // ==================================
 
-        const distance = Number(card.dataset.distance);
+    try {
 
-        return Number.isFinite(distance)
-            ? distance
-            : null;
+        const savedLocation = JSON.parse(
+            localStorage.getItem(activeKey)
+        );
 
-    }
+        if (
+            savedLocation &&
+            Number.isFinite(Number(savedLocation.lat)) &&
+            Number.isFinite(Number(savedLocation.lng))
+        ) {
 
+            setLocation(
+                savedLocation.lat,
+                savedLocation.lng,
+                savedLocation.source || 'Lokasi tersimpan',
+                savedLocation.label || 'Lokasi Tersimpan'
+            );
 
-    // =====================================================
-    // 7. MENAMPILKAN INFORMASI LOKASI
-    // =====================================================
-
-    function updateLocationLabels() {
+        }
 
         if (!userLocation) {
-
-            if (locationLabel) {
-
-                locationLabel.textContent =
-                    'Lokasi belum dipilih';
-
-            }
-
-            if (sourceLabel) {
-
-                sourceLabel.textContent =
-                    'Pilih lokasi rumah atau lokasi saat ini.';
-
-            }
-
-            if (locationMessage) {
-
-                locationMessage.textContent =
-                    'Pilih lokasi untuk menghitung jarak lowongan.';
-
-            }
-
-            return;
-        }
-
-
-        if (locationLabel) {
-
-            locationLabel.textContent =
-                userLocation.label ||
-                locationSource;
-
-        }
-
-
-        if (sourceLabel) {
-
-            sourceLabel.textContent =
-                locationSource;
-
-        }
-
-
-        if (locationMessage) {
-
-            locationMessage.textContent =
-                'Jarak dihitung dari ' +
-                locationSource + '.';
-
-        }
-
-    }
-
-
-    // =====================================================
-    // 8. MENYIMPAN LOKASI AKTIF
-    // =====================================================
-
-    function setActiveLocation(
-        location,
-        source,
-        save = true
-    ) {
-
-        const normalized = normalizeLocation(location);
-
-        if (!normalized) return false;
-
-        userLocation = {
-
-            lat: normalized.lat,
-
-            lng: normalized.lng,
-
-            label: normalized.label,
-
-            source: source || normalized.source
-
-        };
-
-        locationSource = source || 'Lokasi pilihan';
-
-
-        if (save) {
-
-            writeStorage(STORAGE.active, {
-
-                lat: userLocation.lat,
-
-                lng: userLocation.lng,
-
-                label: userLocation.label,
-
-                source: locationSource
-
-            });
-
-        }
-
-        updateLocationLabels();
-
-        calculateAllDistances();
-
-        return true;
-
-    }
-
-
-    // =====================================================
-    // 9. MEMUAT LOKASI YANG TERSIMPAN
-    // =====================================================
-
-    function loadSavedLocation() {
-
-        const activeLocation = normalizeLocation(
-            readStorage(STORAGE.active)
-        );
-
-
-        if (activeLocation) {
-
-            setActiveLocation(
-
-                activeLocation,
-
-                activeLocation.source || 'Lokasi tersimpan',
-
-                false
-
+            setLocation(
+                -6.2000,
+                106.8167,
+                'Simulasi',
+                'Lokasi Simulasi Jakarta'
             );
-
-            return;
         }
 
-
-        const homeLocation = normalizeLocation(
-            readStorage(STORAGE.home)
-        );
-
-
-        if (homeLocation) {
-
-            setActiveLocation(
-
-                homeLocation,
-
-                'Lokasi rumah',
-
-                true
-
-            );
-
-            return;
-        }
-
-
-        updateLocationLabels();
-
-        calculateAllDistances();
-
+    } catch (error) {
+        console.log('Belum ada lokasi tersimpan.');
     }
 
 
-    // =====================================================
-    // 10. MENGHITUNG JARAK SELURUH LOWONGAN
-    // =====================================================
+    // ==================================
+    // PENCARIAN LOWONGAN
+    // ==================================
 
-    function calculateAllDistances() {
+    function renderJobs() {
+
+        let visibleCards = [];
 
         jobCards.forEach(card => {
 
-            const distanceElement =
-                card.querySelector('[data-distance]');
-
-            const coordinates =
-                getJobCoordinates(card);
-
-
-            if (!userLocation) {
-
-                card.dataset.distance = '';
-
-                if (distanceElement) {
-
-                    distanceElement.textContent =
-                        'Pilih lokasi untuk melihat jarak';
-
-                }
-
-                return;
-            }
-
-
-            if (!coordinates) {
-
-                card.dataset.distance = '';
-
-                if (distanceElement) {
-
-                    distanceElement.textContent =
-                        'Lokasi lowongan belum tersedia';
-
-                }
-
-                return;
-            }
-
-
-            const distance = calculateDistance(
-
-                userLocation.lat,
-
-                userLocation.lng,
-
-                coordinates.lat,
-
-                coordinates.lng
-
-            );
-
-
-            card.dataset.distance =
-                distance === null
-                    ? ''
-                    : String(distance);
-
-
-            if (distanceElement) {
-
-                distanceElement.textContent =
-                    formatDistance(distance);
-
-            }
-
-        });
-
-
-        applyFiltersAndSort();
-
-        updateLocationLabels();
-
-    }
-
-
-    // =====================================================
-    // 11. MENGGUNAKAN GPS
-    // =====================================================
-
-    function getCurrentPosition() {
-
-        return new Promise((resolve, reject) => {
-
-            if (!navigator.geolocation) {
-
-                reject({
-                    code: 0,
-                    message: 'Browser tidak mendukung GPS.'
-                });
-
-                return;
-            }
-
-
-            navigator.geolocation.getCurrentPosition(
-
-                resolve,
-
-                reject,
-
-                {
-                    enableHighAccuracy: true,
-                    timeout: 15000,
-                    maximumAge: 0
-                }
-
-            );
-
-        });
-
-    }
-
-
-    if (gpsButton) {
-
-        gpsButton.addEventListener(
-            'click',
-            async function () {
-
-                const originalText = this.textContent;
-
-                this.disabled = true;
-
-                this.textContent =
-                    'Mengambil lokasi...';
-
-
-                try {
-
-                    const position =
-                        await getCurrentPosition();
-
-
-                    setActiveLocation(
-
-                        {
-
-                            lat: position.coords.latitude,
-
-                            lng: position.coords.longitude,
-
-                            label: 'Lokasi saat ini'
-
-                        },
-
-                        'Lokasi saat ini',
-
-                        true
-
-                    );
-
-                } catch (error) {
-
-                    let message =
-                        'Lokasi tidak dapat diperoleh.';
-
-
-                    if (error.code === 1) {
-
-                        message =
-                            'Izin lokasi ditolak. Silakan gunakan lokasi rumah.';
-
-                    } else if (error.code === 2) {
-
-                        message =
-                            'Informasi lokasi tidak tersedia.';
-
-                    } else if (error.code === 3) {
-
-                        message =
-                            'Pengambilan lokasi melewati batas waktu.';
-
-                    } else if (error.message) {
-
-                        message = error.message;
-
-                    }
-
-
-                    alert(message);
-
-                } finally {
-
-                    this.disabled = false;
-
-                    this.textContent = originalText;
-
-                }
-
-            }
-
-        );
-
-    }
-
-
-    // =====================================================
-    // 12. MENCARI ALAMAT LOKASI RUMAH
-    // =====================================================
-
-    async function searchAddress(address) {
-
-        const url = new URL(
-
-            'https://nominatim.openstreetmap.org/search'
-
-        );
-
-
-        url.search = new URLSearchParams({
-
-            q: address,
-
-            format: 'json',
-
-            limit: '1',
-
-            countrycodes: 'id'
-
-        });
-
-
-        const response = await fetch(url, {
-
-            headers: {
-                'Accept': 'application/json'
-            }
-
-        });
-
-
-        if (!response.ok) {
-
-            throw new Error(
-                'Layanan pencarian alamat tidak dapat diakses.'
-            );
-
-        }
-
-
-        const results = await response.json();
-
-
-        if (
-            !Array.isArray(results) ||
-            results.length === 0
-        ) {
-
-            throw new Error(
-                'Alamat tidak ditemukan. Periksa kembali alamat Anda.'
-            );
-
-        }
-
-
-        const result = results[0];
-
-
-        if (!isValidCoordinate(result.lat, result.lon)) {
-
-            throw new Error(
-                'Koordinat alamat tidak valid.'
-            );
-
-        }
-
-
-        return {
-
-            lat: Number(result.lat),
-
-            lng: Number(result.lon),
-
-            label: result.display_name || address
-
-        };
-
-    }
-
-
-    if (homeButton) {
-
-        homeButton.addEventListener(
-            'click',
-            async function () {
-
-                const address = prompt(
-
-                    'Masukkan alamat rumah atau lokasi yang ingin dijadikan acuan jarak:'
-
+            const title = card.dataset.title || '';
+            const company = card.dataset.company || '';
+
+            const keyword = (jobSearch.value || '')
+                .trim()
+                .toLowerCase();
+
+            const matchSearch =
+                title.includes(keyword) ||
+                company.includes(keyword);
+
+            const distance = card.dataset.distance === ''
+                ? null
+                : Number(card.dataset.distance);
+
+            const matchDistance =
+                selectedFilter === 0 ||
+                (
+                    distance !== null &&
+                    distance <= selectedFilter
                 );
 
+            const visible =
+                matchSearch && matchDistance;
 
-                if (!address || !address.trim()) {
-                    return;
-                }
+            card.style.display = visible ? '' : 'none';
 
-
-                const originalText = this.textContent;
-
-                this.disabled = true;
-
-                this.textContent =
-                    'Mencari alamat...';
-
-
-                try {
-
-                    const result =
-                        await searchAddress(address.trim());
-
-
-                    const homeLocation = {
-
-                        lat: result.lat,
-
-                        lng: result.lng,
-
-                        label: address.trim(),
-
-                        source: 'Lokasi rumah'
-
-                    };
-
-
-                    // Simpan lokasi rumah.
-                    writeStorage(
-
-                        STORAGE.home,
-
-                        homeLocation
-
-                    );
-
-
-                    // Jadikan lokasi rumah sebagai lokasi aktif.
-                    setActiveLocation(
-
-                        homeLocation,
-
-                        'Lokasi rumah',
-
-                        true
-
-                    );
-
-
-                } catch (error) {
-
-                    alert(
-                        error.message ||
-                        'Tidak dapat mencari alamat saat ini.'
-                    );
-
-                } finally {
-
-                    this.disabled = false;
-
-                    this.textContent = originalText;
-
-                }
-
+            if (visible) {
+                visibleCards.push(card);
             }
-
-        );
-
-    }
-
-
-    // =====================================================
-    // 13. FILTER JARAK
-    // =====================================================
-
-    function matchesDistance(card) {
-
-        if (maxDistance === 0) {
-            return true;
-        }
-
-
-        if (!userLocation) {
-            return true;
-        }
-
-
-        const distance = getJobDistance(card);
-
-
-        return (
-            distance !== null &&
-            distance <= maxDistance
-        );
-
-    }
-
-
-    document.querySelectorAll('[data-filter]')
-        .forEach(button => {
-
-            button.addEventListener(
-                'click',
-                function () {
-
-                    const value =
-                        Number(this.dataset.filter);
-
-
-                    if (
-                        !Number.isFinite(value) ||
-                        value < 0
-                    ) {
-                        return;
-                    }
-
-
-                    maxDistance = value;
-
-
-                    document.querySelectorAll('[data-filter]')
-                        .forEach(item => {
-
-                            item.classList.remove('active');
-
-                        });
-
-
-                    this.classList.add('active');
-
-                    applyFiltersAndSort();
-
-                }
-
-            );
 
         });
 
 
-    // =====================================================
-    // 14. PENCARIAN LOWONGAN
-    // =====================================================
+        // TAB TERBARU
+        if (selectedTab === 'latest') {
 
-    function matchesSearch(card) {
+            visibleCards.sort((a, b) =>
+                Number(b.dataset.date) -
+                Number(a.dataset.date)
+            );
 
-        if (!searchQuery) {
-            return true;
         }
 
 
-        const title =
-            (card.dataset.title || '').toLowerCase();
+        // TAB TERDEKAT
+        if (selectedTab === 'nearest') {
 
-        const company =
-            (card.dataset.company || '').toLowerCase();
+            visibleCards.sort((a, b) => {
 
+                const distanceA = a.dataset.distance === ''
+                    ? Infinity
+                    : Number(a.dataset.distance);
 
-        return (
-
-            title.includes(searchQuery) ||
-
-            company.includes(searchQuery)
-
-        );
-
-    }
-
-
-    if (searchInput) {
-
-        searchInput.addEventListener(
-            'input',
-            function () {
-
-                searchQuery =
-                    this.value.toLowerCase().trim();
-
-                applyFiltersAndSort();
-
-            }
-
-        );
-
-    }
-
-
-    // =====================================================
-    // 15. PENGURUTAN LOWONGAN
-    // =====================================================
-
-    function sortCards(cards) {
-
-        const sorted = [...cards];
-
-
-        // Lowongan terdekat.
-        if (activeTab === 'nearest') {
-
-            if (!userLocation) {
-                return sorted;
-            }
-
-
-            sorted.sort((a, b) => {
-
-                const distanceA =
-                    getJobDistance(a);
-
-                const distanceB =
-                    getJobDistance(b);
-
-
-                if (distanceA === null) return 1;
-
-                if (distanceB === null) return -1;
-
+                const distanceB = b.dataset.distance === ''
+                    ? Infinity
+                    : Number(b.dataset.distance);
 
                 return distanceA - distanceB;
 
             });
 
+        }
 
-            return sorted;
+
+        // TAB REKOMENDASI
+        if (selectedTab === 'recommended') {
+
+            visibleCards.sort((a, b) =>
+                Number(b.dataset.date) -
+                Number(a.dataset.date)
+            );
 
         }
 
 
-        // Lowongan terbaru.
-        if (activeTab === 'latest') {
+        visibleCards.forEach(card => jobList.appendChild(card));
 
-            sorted.sort((a, b) => {
+        jobCount.textContent = visibleCards.length;
 
-                const dateA =
-                    Number(a.dataset.date) || 0;
+        noJobResult.hidden = visibleCards.length !== 0;
 
-                const dateB =
-                    Number(b.dataset.date) || 0;
+    }
 
 
-                return dateB - dateA;
+    jobSearch.addEventListener('input', renderJobs);
+
+    document.getElementById('searchButton')
+        .addEventListener('click', renderJobs);
+
+
+    // ==================================
+    // TAB
+    // ==================================
+
+    document.querySelectorAll('.job-tabs button')
+        .forEach(button => {
+
+            button.addEventListener('click', function () {
+
+                document.querySelectorAll('.job-tabs button')
+                    .forEach(tab => tab.classList.remove('active'));
+
+                this.classList.add('active');
+
+                selectedTab = this.dataset.tab;
+
+                renderJobs();
 
             });
 
-
-            return sorted;
-
-        }
-
-
-        // Rekomendasi mengikuti urutan server/database.
-        return sorted;
-
-    }
-
-
-    // =====================================================
-    // 16. MENERAPKAN SELURUH FILTER
-    // =====================================================
-
-    function applyFiltersAndSort() {
-
-        const visibleCards = [];
-
-        const hiddenCards = [];
-
-
-        jobCards.forEach(card => {
-
-            const visible =
-
-                matchesSearch(card) &&
-
-                matchesDistance(card);
-
-
-            card.hidden = !visible;
-
-
-            if (visible) {
-
-                visibleCards.push(card);
-
-            } else {
-
-                hiddenCards.push(card);
-
-            }
-
         });
 
 
-        const sortedCards =
-            sortCards(visibleCards);
+    // ==================================
+    // FILTER JARAK
+    // ==================================
 
+    document.querySelectorAll('.distance-filters button')
+        .forEach(button => {
 
-        // Susun kartu berdasarkan hasil pengurutan.
-        // Kartu tersembunyi tetap berada di DOM.
-        [...sortedCards, ...hiddenCards]
-            .forEach(card => {
+            button.addEventListener('click', function () {
 
-                jobList.appendChild(card);
+                document.querySelectorAll('.distance-filters button')
+                    .forEach(filter => filter.classList.remove('active'));
+
+                this.classList.add('active');
+
+                selectedFilter = Number(this.dataset.filter);
+
+                renderJobs();
 
             });
 
-
-        // Pesan apabila tidak ada lowongan.
-        let emptyMessage =
-            document.getElementById('jobListEmpty');
-
-
-        if (sortedCards.length === 0) {
-
-            if (!emptyMessage) {
-
-                emptyMessage =
-                    document.createElement('div');
-
-                emptyMessage.id =
-                    'jobListEmpty';
-
-                emptyMessage.className =
-                    'empty-jobs';
-
-                jobList.appendChild(emptyMessage);
-
-            }
-
-
-            emptyMessage.textContent =
-                'Tidak ada lowongan yang sesuai dengan pencarian atau filter Anda.';
-
-        } else if (emptyMessage) {
-
-            emptyMessage.remove();
-
-        }
-
-    }
-
-
-    // =====================================================
-    // 17. TAB REKOMENDASI / TERBARU / TERDEKAT
-    // =====================================================
-
-    document.querySelectorAll('[data-tab]')
-        .forEach(button => {
-
-            button.addEventListener(
-                'click',
-                function () {
-
-                    const tab = this.dataset.tab;
-
-
-                    if (
-                        ![
-                            'recommended',
-                            'latest',
-                            'nearest'
-                        ].includes(tab)
-                    ) {
-                        return;
-                    }
-
-
-                    activeTab = tab;
-
-
-                    document.querySelectorAll('[data-tab]')
-                        .forEach(item => {
-
-                            item.classList.remove('active');
-
-                        });
-
-
-                    this.classList.add('active');
-
-
-                    if (
-                        activeTab === 'nearest' &&
-                        !userLocation &&
-                        locationMessage
-                    ) {
-
-                        locationMessage.textContent =
-                            'Pilih lokasi rumah atau lokasi saat ini untuk mengurutkan lowongan berdasarkan jarak.';
-
-                    }
-
-
-                    applyFiltersAndSort();
-
-                }
-
-            );
-
         });
 
 
-    // =====================================================
-    // 18. INISIALISASI PETA MODAL
-    // =====================================================
-
-    function initializePreviewMap(lat, lng) {
-
-        if (
-            !previewMapElement ||
-            typeof L === 'undefined'
-        ) {
-            return;
-        }
-
-
-        if (!previewMap) {
-
-            previewMap = L.map(
-                previewMapElement
-            ).setView([lat, lng], 16);
-
-
-            L.tileLayer(
-
-                'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-
-                {
-
-                    attribution:
-                        '&copy; OpenStreetMap contributors',
-
-                    maxZoom: 19
-
-                }
-
-            ).addTo(previewMap);
-
-        }
-
-
-        previewMap.setView([lat, lng], 16);
-
-
-        // Marker lokasi tempat kerja.
-        if (jobMarker) {
-
-            jobMarker.setLatLng([lat, lng]);
-
-        } else {
-
-            jobMarker = L.marker([lat, lng])
-
-                .addTo(previewMap)
-
-                .bindPopup('Lokasi Tempat Kerja');
-
-        }
-
-
-        // Hapus marker pelamar sebelumnya.
-        if (userMarker) {
-
-            previewMap.removeLayer(userMarker);
-
-            userMarker = null;
-
-        }
-
-
-        // Marker lokasi pelamar.
-        if (userLocation) {
-
-            userMarker = L.circleMarker(
-
-                [
-                    userLocation.lat,
-                    userLocation.lng
-                ],
-
-                {
-
-                    radius: 8,
-
-                    color: '#4A90E2',
-
-                    fillColor: '#4A90E2',
-
-                    fillOpacity: 0.9,
-
-                    weight: 2
-
-                }
-
-            )
-
-            .addTo(previewMap)
-
-            .bindPopup('Lokasi Anda');
-
-        }
-
-
-        // Tampilkan kedua lokasi dalam satu tampilan.
-        if (userLocation) {
-
-            const bounds = L.latLngBounds([
-
-                [lat, lng],
-
-                [
-                    userLocation.lat,
-                    userLocation.lng
-                ]
-
-            ]);
-
-
-            previewMap.fitBounds(
-
-                bounds,
-
-                {
-
-                    padding: [35, 35],
-
-                    maxZoom: 16
-
-                }
-
-            );
-
-        }
-
-
-        setTimeout(() => {
-
-            previewMap.invalidateSize();
-
-        }, 150);
-
-    }
-
-
-    // =====================================================
-    // 19. MEMBUKA MODAL DETAIL LOKASI
-    // =====================================================
-
-    function openJobLocationModal(card) {
-
-        if (!modal) return;
-
-
-        const coordinates =
-            getJobCoordinates(card);
-
-
-        if (!coordinates) {
-
-            alert(
-                'Koordinat lokasi lowongan belum tersedia.'
-            );
-
-            return;
-
-        }
-
-
-        const titleElement =
-            card.querySelector('.job-title');
-
-
-        const addressElement =
-            card.querySelector(
-                '.job-meta span:nth-child(2)'
-            );
-
-
-        const title = titleElement
-
-            ? titleElement.textContent.trim()
-
-            : 'Lowongan pekerjaan';
-
-
-        const address = addressElement
-
-            ? addressElement.textContent.trim()
-
-            : 'Alamat belum tersedia';
-
-
-        let distance = null;
-
-
-        if (userLocation) {
-
-            distance = calculateDistance(
-
-                userLocation.lat,
-
-                userLocation.lng,
-
-                coordinates.lat,
-
-                coordinates.lng
-
-            );
-
-        }
-
-
-        if (locationJobAddress) {
-
-            locationJobAddress.textContent =
-                `${title} · ${address}`;
-
-        }
-
-
-        if (modalJobDistance) {
-
-            modalJobDistance.textContent =
-                userLocation
-
-                    ? formatDistance(distance)
-
-                    : 'Pilih lokasi pelamar untuk menghitung jarak';
-
-        }
-
-
-        if (modalLocationSource) {
-
-            modalLocationSource.textContent =
-                locationSource || 'Belum dipilih';
-
-        }
-
-
-        const jobId = card.dataset.jobId;
-
-
-        // Menuju detail lowongan.
-        if (openJobDetail) {
-
-            openJobDetail.href =
-                `/pelamar/lowongan/${encodeURIComponent(jobId)}`;
-
-        }
-
-
-        // Menuju peta seluruh lowongan.
-        if (openFullMap) {
-
-            openFullMap.href =
-                `/pelamar/peta-lowongan?job=${encodeURIComponent(jobId)}`;
-
-        }
-
-
-        modal.hidden = false;
-
-
-        setTimeout(() => {
-
-            initializePreviewMap(
-
-                coordinates.lat,
-
-                coordinates.lng
-
-            );
-
-        }, 150);
-
-    }
-
-
-    // Event tombol detail lokasi.
-    document.querySelectorAll('.view-job-location')
-        .forEach(button => {
-
-            button.addEventListener(
-                'click',
-                function () {
-
-                    const card =
-                        this.closest('.seeker-job-card');
-
-
-                    if (card) {
-
-                        openJobLocationModal(card);
-
-                    }
-
-                }
-
-            );
-
-        });
-
-
-    // =====================================================
-    // 20. MENUTUP MODAL
-    // =====================================================
-
-    function closeJobLocationModal() {
-
-        if (modal) {
-
-            modal.hidden = true;
-
-        }
-
-    }
-
-
-    if (closeModalButton) {
-
-        closeModalButton.addEventListener(
-
-            'click',
-
-            closeJobLocationModal
-
-        );
-
-    }
-
-
-    if (modal) {
-
-        modal.addEventListener(
-            'click',
-            function (event) {
-
-                if (event.target === modal) {
-
-                    closeJobLocationModal();
-
-                }
-
-            }
-        );
-
-    }
-
-
-    document.addEventListener(
-        'keydown',
-        function (event) {
-
-            if (
-                event.key === 'Escape' &&
-                modal &&
-                !modal.hidden
-            ) {
-
-                closeJobLocationModal();
-
-            }
-
-        }
-    );
-
-
-    // =====================================================
-    // 21. SIMPAN LOWONGAN
-    // =====================================================
-
-    function getSavedJobs() {
-
-        const saved = readStorage(
-            STORAGE.savedJobs,
-            []
-        );
-
-
-        return Array.isArray(saved)
-
-            ? saved.map(String)
-
-            : [];
-
-    }
-
-
-    function updateSaveButton(button, isSaved) {
-
-        button.classList.toggle(
-            'saved',
-            isSaved
-        );
-
-
-        button.innerHTML = isSaved
-
-            ? '<i class="fa-solid fa-bookmark"></i>'
-
-            : '<i class="fa-regular fa-bookmark"></i>';
-
-
-        button.setAttribute(
-
-            'aria-label',
-
-            isSaved
-                ? 'Hapus dari lowongan tersimpan'
-                : 'Simpan lowongan'
-
-        );
-
-
-        button.setAttribute(
-
-            'aria-pressed',
-
-            isSaved ? 'true' : 'false'
-
-        );
-
-    }
-
+    // ==================================
+    // SIMPAN LOWONGAN
+    // ==================================
 
     document.querySelectorAll('.save-job')
         .forEach(button => {
 
-            const card =
-                button.closest('.seeker-job-card');
+            button.addEventListener('click', function () {
 
+                const card = this.closest('.seeker-job-card');
+                const id = card.dataset.jobId;
 
-            if (!card) return;
+                let saved = [];
 
+                try {
+                    saved = JSON.parse(
+                        localStorage.getItem('jobskuy_saved_jobs')
+                    ) || [];
+                } catch (error) {
+                    saved = [];
+                }
 
-            const jobId =
-                String(card.dataset.jobId);
+                const index = saved.indexOf(id);
 
+                if (index === -1) {
 
-            const savedJobs =
-                getSavedJobs();
+                    saved.push(id);
+                    this.classList.add('saved');
 
+                    this.innerHTML =
+                        '<i class="fa-solid fa-bookmark"></i>';
 
-            updateSaveButton(
+                } else {
 
-                button,
+                    saved.splice(index, 1);
+                    this.classList.remove('saved');
 
-                savedJobs.includes(jobId)
-
-            );
-
-
-            button.addEventListener(
-                'click',
-                function () {
-
-                    let currentSavedJobs =
-                        getSavedJobs();
-
-
-                    if (
-                        currentSavedJobs.includes(jobId)
-                    ) {
-
-                        currentSavedJobs =
-                            currentSavedJobs.filter(
-
-                                id => id !== jobId
-
-                            );
-
-                    } else {
-
-                        currentSavedJobs.push(jobId);
-
-                    }
-
-
-                    writeStorage(
-
-                        STORAGE.savedJobs,
-
-                        currentSavedJobs
-
-                    );
-
-
-                    updateSaveButton(
-
-                        button,
-
-                        currentSavedJobs.includes(jobId)
-
-                    );
+                    this.innerHTML =
+                        '<i class="fa-regular fa-bookmark"></i>';
 
                 }
-            );
+
+                localStorage.setItem(
+                    'jobskuy_saved_jobs',
+                    JSON.stringify(saved)
+                );
+
+            });
 
         });
 
 
-    // =====================================================
-    // 22. INISIALISASI AWAL
-    // =====================================================
+    // Pulihkan bookmark
+    try {
 
-    jobCards.forEach(card => {
+        const saved = JSON.parse(
+            localStorage.getItem('jobskuy_saved_jobs')
+        ) || [];
 
-        card.dataset.distance = '';
+        jobCards.forEach(card => {
+
+            if (saved.includes(card.dataset.jobId)) {
+
+                const button = card.querySelector('.save-job');
+
+                button.classList.add('saved');
+                button.innerHTML =
+                    '<i class="fa-solid fa-bookmark"></i>';
+
+            }
+
+        });
+
+    } catch (error) {
+        console.log('Belum ada lowongan tersimpan.');
+    }
+
+
+    // ==================================
+    // MODAL PETA LOWONGAN
+    // ==================================
+
+    let activeJob = null;
+
+    function closeLocationModal() {
+
+        modal.hidden = true;
+
+        if (activeMap) {
+            activeMap.remove();
+            activeMap = null;
+        }
+
+    }
+
+    closeModal.addEventListener('click', closeLocationModal);
+
+    modal.addEventListener('click', function (event) {
+
+        if (event.target === modal) {
+            closeLocationModal();
+        }
+
+    });
+
+    document.addEventListener('keydown', function (event) {
+
+        if (event.key === 'Escape') {
+            closeLocationModal();
+        }
 
     });
 
 
-    // Memuat lokasi yang pernah dipilih.
-    loadSavedLocation();
+    document.querySelectorAll('.view-job-location')
+        .forEach(button => {
+
+            button.addEventListener('click', function () {
+
+                const card = this.closest('.seeker-job-card');
+
+                const lat = Number(card.dataset.lat);
+                const lng = Number(card.dataset.lng);
+
+                const distance = card.dataset.distance;
+
+                activeJob = {
+                    lat,
+                    lng,
+                    title: card.querySelector('.job-title').textContent.trim(),
+                    company: card.querySelector('.company-name').textContent.trim(),
+                    address: card.querySelector('.job-meta span:nth-child(2)').textContent.trim()
+                };
+
+                document.getElementById('locationJobAddress')
+                    .textContent = activeJob.address;
+
+                document.getElementById('modalJobDistance')
+                    .textContent = distance !== ''
+                        ? Number(distance).toFixed(1) + ' km'
+                        : 'Lokasi belum dipilih';
+
+                document.getElementById('modalLocationSource')
+                    .textContent = locationSource || 'Belum dipilih';
+
+                document.getElementById('openFullMap').href =
+                    `https://www.google.com/maps?q=${lat},${lng}`;
+
+                modal.hidden = false;
+
+                if (typeof L === 'undefined') {
+                    document.getElementById('jobPreviewMap').textContent =
+                        'Peta tidak dapat dimuat.';
+                    return;
+                }
+
+                activeMap = L.map('jobPreviewMap')
+                    .setView([lat, lng], 14);
+
+                L.tileLayer(
+                    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    {
+                        attribution: '&copy; OpenStreetMap'
+                    }
+                ).addTo(activeMap);
+
+                L.marker([lat, lng])
+                    .addTo(activeMap)
+                    .bindPopup(activeJob.title)
+                    .openPopup();
+
+                if (userLocation) {
+
+                    L.marker([
+                        userLocation.lat,
+                        userLocation.lng
+                    ])
+                    .addTo(activeMap)
+                    .bindPopup('Lokasi Anda');
+
+                    const bounds = L.latLngBounds([
+                        [lat, lng],
+                        [userLocation.lat, userLocation.lng]
+                    ]);
+
+                    activeMap.fitBounds(bounds, {
+                        padding: [30, 30]
+                    });
+
+                }
+
+                setTimeout(() => {
+                    activeMap.invalidateSize();
+                }, 200);
+
+            });
+
+        });
 
 
-    // Menampilkan daftar lowongan awal.
-    applyFiltersAndSort();
+    // ==================================
+    // DETAIL DEMO
+    // ==================================
 
+    document.querySelectorAll('.demo-detail')
+        .forEach(link => {
+
+            link.addEventListener('click', function (event) {
+
+                event.preventDefault();
+
+                alert(
+                    'Halaman detail lowongan akan dihubungkan pada tahap integrasi berikutnya.'
+                );
+
+            });
+
+        });
+
+
+    // ==================================
+    // INISIALISASI
+    // ==================================
+
+    updateDistances();
 
 });

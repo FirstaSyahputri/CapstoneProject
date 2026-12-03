@@ -78,8 +78,7 @@ class LowonganController extends Controller
             ]);
         }
 
-        $recruiterId = \App\Models\User::query()->value('id');
-
+       $recruiterId = auth()->id();
         if (!$recruiterId) {
             abort(500, 'Belum ada data recruiter pada tabel users.');
         }

@@ -1,51 +1,165 @@
 
 @extends('Seeker.layout')
 
-@section('title', 'Beranda Pelamar | JobsKuy')
+@section('title', 'Beranda Pencari Kerja | JobsKuy')
+
+
+@php
+    // DATA DUMMY
+    $demoJobs = collect([
+        [
+            'id' => 'D001',
+            'title' => 'Staff Administrasi',
+            'company' => 'PT Maju Bersama',
+            'address' => 'Sudirman, Jakarta Pusat',
+            'salary' => 'Rp4.500.000 - Rp5.500.000',
+            'latitude' => -6.2088,
+            'longitude' => 106.8225,
+            'created_at' => now()->subHours(5),
+            'is_dummy' => true,
+        ],
+        [
+            'id' => 'D002',
+            'title' => 'Digital Marketing',
+            'company' => 'Creative Digital Indonesia',
+            'address' => 'Kuningan, Jakarta Selatan',
+            'salary' => 'Rp5.000.000 - Rp6.500.000',
+            'latitude' => -6.2297,
+            'longitude' => 106.8295,
+            'created_at' => now()->subDay(),
+            'is_dummy' => true,
+        ],
+        [
+            'id' => 'D003',
+            'title' => 'Customer Service',
+            'company' => 'PT Solusi Pelayanan',
+            'address' => 'Menteng, Jakarta Pusat',
+            'salary' => 'Rp4.000.000 - Rp4.800.000',
+            'latitude' => -6.1951,
+            'longitude' => 106.8322,
+            'created_at' => now()->subDays(2),
+            'is_dummy' => true,
+        ],
+        [
+            'id' => 'D004',
+            'title' => 'Graphic Designer',
+            'company' => 'Visual Creative Studio',
+            'address' => 'Tebet, Jakarta Selatan',
+            'salary' => 'Rp5.000.000 - Rp7.000.000',
+            'latitude' => -6.2375,
+            'longitude' => 106.8490,
+            'created_at' => now()->subDays(3),
+            'is_dummy' => true,
+        ],
+        [
+            'id' => 'D005',
+            'title' => 'Staff Human Resources',
+            'company' => 'PT Karya Nusantara',
+            'address' => 'Gatot Subroto, Jakarta Selatan',
+            'salary' => 'Rp5.500.000 - Rp6.500.000',
+            'latitude' => -6.2280,
+            'longitude' => 106.8150,
+            'created_at' => now()->subDays(4),
+            'is_dummy' => true,
+        ],
+    ]);
+
+    // data dari mysql
+    $displayJobs = $jobs->map(function ($job) {
+        return [
+            'id' => $job->id,
+            'title' => $job->title,
+            'company' => $job->recruiter->name ?? 'Perusahaan',
+            'address' => $job->address,
+            'salary' => $job->salary,
+            'latitude' => $job->latitude,
+            'longitude' => $job->longitude,
+            'created_at' => $job->created_at,
+            'is_dummy' => false,
+        ];
+    });
+
+   //data dummy
+    $usingDummy = $displayJobs->isEmpty();
+
+    if ($usingDummy) {
+        $displayJobs = $demoJobs;
+    }
+@endphp
+
 
 @section('content')
 
 <div class="seeker-container">
 
-    <div class="seeker-search">
+    <!-- HEADER PENCARIAN -->
+    <section class="seeker-hero">
 
-        <div>
-            <h1>Temukan Pekerjaan Impian Anda</h1>
+        <div class="hero-content">
+            <span class="hero-label">
+                <i class="fa-solid fa-briefcase"></i>
+                JOBSKUY CAREER PLATFORM
+            </span>
+
+            <h1>Temukan Pekerjaan<br>
+                <span>Impian Anda.</span>
+            </h1>
+
             <p>
-                Temukan peluang kerja yang sesuai dengan
-                kemampuan dan lokasi Anda.
+                Jelajahi berbagai peluang kerja dan temukan
+                pekerjaan yang paling dekat dengan lokasi Anda.
             </p>
         </div>
 
-        <div class="search-box">
+        <div class="hero-search">
+
             <i class="fa-solid fa-magnifying-glass"></i>
 
             <input
                 type="search"
                 id="jobSearch"
-                placeholder="Cari posisi atau perusahaan..."
+                placeholder="Cari posisi atau nama perusahaan..."
             >
+
+            <button type="button" id="searchButton">
+                Cari Pekerjaan
+            </button>
+
         </div>
 
-    </div>
+        <div class="hero-info">
+            <span><i class="fa-solid fa-check-circle"></i> Mudah digunakan</span>
+            <span><i class="fa-solid fa-location-dot"></i> Cari kerja berdasarkan jarak</span>
+            <span><i class="fa-solid fa-briefcase"></i> Beragam peluang kerja</span>
+        </div>
 
+    </section>
+
+
+    <!-- KONTEN UTAMA -->
     <div class="seeker-grid">
 
-        <section class="job-column">
+        <main class="job-column">
 
             <div class="job-heading">
+
                 <div>
-                    <h2>Direkomendasikan</h2>
-                    <p>Lowongan kerja yang tersedia untuk Anda.</p>
+                    <span class="section-eyebrow">CAREER OPPORTUNITIES</span>
+                    <h2>Temukan Lowongan Kerja</h2>
+                    <p>Jelajahi pekerjaan yang sesuai dengan kebutuhan Anda.</p>
                 </div>
 
                 <a href="{{ route('seeker.map') }}" class="map-link">
                     <i class="fa-solid fa-map-location-dot"></i>
                     Lihat Peta
                 </a>
+
             </div>
 
+
+            <!-- TAB -->
             <div class="job-tabs">
+
                 <button class="active" data-tab="recommended">
                     Direkomendasikan
                 </button>
@@ -57,20 +171,39 @@
                 <button data-tab="nearest">
                     Terdekat
                 </button>
+
             </div>
 
+
+            
+            <!-- JUMLAH LOWONGAN -->
+            <div class="job-result-info">
+
+                <span>
+                    Menampilkan
+                    <strong id="jobCount">{{ $jobs->count() }}</strong>
+                    lowongan pekerjaan
+                </span>
+
+
+            </div>
+
+
+
+            <!-- DAFTAR LOWONGAN -->
             <div id="jobList">
 
-                @forelse ($jobs as $job)
+                @forelse ($displayJobs as $job)
 
                     <article
                         class="seeker-job-card"
-                        data-job-id="{{ $job->id }}"
-                        data-title="{{ strtolower($job->title) }}"
-                        data-company="{{ strtolower($job->recruiter->name ?? '') }}"
-                        data-lat="{{ $job->latitude }}"
-                        data-lng="{{ $job->longitude }}"
-                        data-date="{{ $job->created_at->timestamp }}"
+                        data-job-id="{{ $job['id'] }}"
+                        data-title="{{ strtolower($job['title']) }}"
+                        data-company="{{ strtolower($job['company']) }}"
+                        data-lat="{{ $job['latitude'] }}"
+                        data-lng="{{ $job['longitude'] }}"
+                        data-date="{{ $job['created_at']->timestamp }}"
+                        data-dummy="{{ $job['is_dummy'] ? 'true' : 'false' }}"
                     >
 
                         <div class="job-card-top">
@@ -82,18 +215,18 @@
                             <div class="job-card-main">
 
                                 <a
-                                    href="{{ route('seeker.detail', $job->id) }}"
-                                    class="job-title"
+                                    href="{{ $job['is_dummy'] ? '#' : route('seeker.detail', $job['id']) }}"
+                                    class="job-title {{ $job['is_dummy'] ? 'demo-detail' : '' }}"
                                 >
-                                    {{ $job->title }}
+                                    {{ $job['title'] }}
                                 </a>
 
                                 <p class="company-name">
-                                    {{ $job->recruiter->name ?? 'Perusahaan' }}
+                                    {{ $job['company'] }}
                                 </p>
 
-                                <span class="job-new">
-                                    Lowongan tersedia
+                                <span class="job-category">
+                                    {{ $job['is_dummy'] ? 'Contoh Lowongan' : 'Lowongan Tersedia' }}
                                 </span>
 
                             </div>
@@ -108,45 +241,65 @@
 
                         </div>
 
+
                         <div class="job-meta">
-                            <span>Full Time</span>
-                            <span>{{ $job->address }}</span>
+
+                            <span>
+                                <i class="fa-solid fa-location-dot"></i>
+                                {{ $job['address'] }}
+                            </span>
+
                         </div>
+
 
                         <div class="job-location">
 
-                            <i class="fa-solid fa-location-dot"></i>
+                            <div class="distance-display">
 
-                            <strong
-                                class="job-distance"
-                                data-distance
-                            >
-                                Menghitung jarak...
-                            </strong>
+                                <i class="fa-solid fa-route"></i>
+
+                                <div>
+                                    <small>Jarak dari lokasi Anda</small>
+
+                                    <strong class="job-distance" data-distance>
+                                        Menghitung jarak...
+                                    </strong>
+                                </div>
+
+                            </div>
 
                             <button
                                 type="button"
                                 class="view-job-location"
-                                data-job-id="{{ $job->id }}"
                             >
+                                <i class="fa-solid fa-map"></i>
                                 Detail lokasi
                             </button>
 
                         </div>
 
+
                         <div class="job-salary">
                             <i class="fa-solid fa-wallet"></i>
-                            {{ $job->salary ?: 'Gaji belum dicantumkan' }}
+                            {{ $job['salary'] ?: 'Gaji belum dicantumkan' }}
                         </div>
 
+
                         <div class="job-card-footer">
+
                             <small>
-                                {{ $job->created_at->diffForHumans() }}
+                                <i class="fa-regular fa-calendar"></i>
+                                {{ $job['created_at']->diffForHumans() }}
                             </small>
 
-                            <a href="{{ route('seeker.detail', $job->id) }}">
-                                Lihat detail &rsaquo;
+                            <a
+                                href="{{ $job['is_dummy'] ? '#' : route('seeker.detail', $job['id']) }}"
+                                class="{{ $job['is_dummy'] ? 'demo-detail' : '' }}"
+                            >
+                                Lihat detail
+                                <i class="fa-solid fa-arrow-right"></i>
                             </a>
+
                         </div>
 
                     </article>
@@ -154,66 +307,97 @@
                 @empty
 
                     <div class="empty-jobs">
-                        Belum ada lowongan yang tersedia.
+                        <i class="fa-solid fa-briefcase"></i>
+                        <h3>Belum Ada Lowongan Tersedia</h3>
+                        <p>Silakan kembali lagi nanti untuk melihat peluang kerja terbaru.</p>
                     </div>
 
                 @endforelse
 
             </div>
 
-        </section>
 
+
+        </main>
+
+
+        <!-- SIDEBAR -->
         <aside class="seeker-side-column">
 
+
+            <!-- LOKASI -->
             <section class="side-panel">
 
-                <h3>Lokasi Pencarian Anda</h3>
+                <div class="side-panel-heading">
+                    <div class="side-icon">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+
+                    <div>
+                        <h3>Lokasi Pencarian</h3>
+                        <p>Atur lokasi untuk menghitung jarak.</p>
+                    </div>
+                </div>
+
 
                 <div class="location-source">
 
-                    <i class="fa-solid fa-location-dot"></i>
+                    <strong id="currentLocationLabel">
+                        Lokasi belum dipilih
+                    </strong>
 
-                    <div>
-                        <strong id="currentLocationLabel">
-                            Lokasi belum dipilih
-                        </strong>
-
-                        <small id="locationSourceLabel">
-                            Pilih lokasi rumah atau lokasi saat ini.
-                        </small>
-                    </div>
+                    <small id="locationSourceLabel">
+                        Gunakan GPS atau atur lokasi rumah.
+                    </small>
 
                 </div>
+
+
+                <button
+                    type="button"
+                    id="selectGpsLocation"
+                    class="side-action primary-action"
+                >
+                    <i class="fa-solid fa-crosshairs"></i>
+                    Gunakan Lokasi Saat Ini
+                </button>
+
 
                 <button
                     type="button"
                     id="selectHomeLocation"
                     class="side-action"
                 >
+                    <i class="fa-solid fa-house"></i>
                     Atur Lokasi Rumah
                 </button>
 
-                <button
-                    type="button"
-                    id="selectGpsLocation"
-                    class="side-action"
-                >
-                    Gunakan Lokasi Saat Ini
-                </button>
 
                 <p id="locationMessage" class="location-message">
-                    Jarak lowongan akan dihitung setelah lokasi dipilih.
+                    Pilih lokasi untuk menghitung jarak lowongan.
                 </p>
 
             </section>
 
+
+            <!-- FILTER JARAK -->
             <section class="side-panel">
 
-                <h3>Filter Jarak</h3>
+                <div class="side-panel-heading">
+                    <div class="side-icon">
+                        <i class="fa-solid fa-route"></i>
+                    </div>
+
+                    <div>
+                        <h3>Filter Jarak</h3>
+                        <p>Temukan pekerjaan di sekitar Anda.</p>
+                    </div>
+                </div>
+
 
                 <div class="distance-filters">
 
-                    <button data-filter="0" class="active">Semua</button>
+                    <button class="active" data-filter="0">Semua</button>
                     <button data-filter="1">1 km</button>
                     <button data-filter="3">3 km</button>
                     <button data-filter="5">5 km</button>
@@ -223,19 +407,22 @@
 
             </section>
 
-            <section class="side-panel">
+
+            <!-- PETA -->
+            <section class="side-panel map-panel">
+
+                <div class="map-illustration">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                </div>
 
                 <h3>Jelajahi Peta Lowongan</h3>
 
                 <p>
-                    Lihat persebaran lowongan kerja dan
-                    temukan pekerjaan di sekitar Anda.
+                    Lihat persebaran pekerjaan dan temukan
+                    lokasi perusahaan secara lebih mudah.
                 </p>
 
-                <a
-                    href="{{ route('seeker.map') }}"
-                    class="side-map-link"
-                >
+                <a href="{{ route('seeker.map') }}" class="side-map-link">
                     Buka Peta Lowongan
                     <i class="fa-solid fa-arrow-right"></i>
                 </a>
@@ -248,6 +435,7 @@
 
 </div>
 
+
 <!-- MODAL DETAIL LOKASI -->
 <div class="seeker-location-modal" id="jobLocationModal" hidden>
 
@@ -256,6 +444,7 @@
         <div class="location-modal-heading">
 
             <div>
+                <span class="section-eyebrow">JOB LOCATION</span>
                 <h3>Informasi Lokasi Pekerjaan</h3>
                 <p id="locationJobAddress"></p>
             </div>
@@ -282,12 +471,8 @@
 
         </div>
 
-        <a id="openFullMap" class="button-primary">
-            Lihat Peta Lebih Besar
-        </a>
-
-        <a id="openJobDetail" class="button-secondary">
-            Lihat Detail Lowongan
+        <a id="openFullMap" href="#" target="_blank" class="button-primary">
+            Buka di Google Maps
         </a>
 
     </div>
@@ -296,21 +481,26 @@
 
 @endsection
 
+
 @push('styles')
+
+<link
+    rel="stylesheet"
+    href="{{ asset('css/seeker.css') }}"
+>
+
 <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
 >
+
 @endpush
 
-@push('scripts')
-<script
-    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    defer
-></script>
 
-<script
-    src="{{ asset('js/seeker-location.js') }}"
-    defer
-></script>
+@push('scripts')
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="{{ asset('js/seeker-location.js') }}"></script>
+
 @endpush
