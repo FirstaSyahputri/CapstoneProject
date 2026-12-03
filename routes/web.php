@@ -1,6 +1,8 @@
 
 <?php
 
+use App\Http\Controllers\JobController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Recruiter\DashboardController;
 use App\Http\Controllers\Recruiter\RecruiterJobController;
@@ -40,3 +42,11 @@ Route::delete('/lowongan-saya/delete-kasir', [RecruiterJobController::class, 'de
 Route::get('/updatewawancara', function () {
     return view('Seeker.updatewawancara');
 });
+<<<<<<< HEAD
+=======
+Route::get('/jobs', [JobController::class, 'index'])->name('jobs.index');
+
+Route::get('/jobs/{id}', function ($id) {
+    return response("Placeholder halaman detail lowongan ID: " . e($id), 200);
+})->name('jobs.show');
+>>>>>>> origin/feature/mencari-lowongan
