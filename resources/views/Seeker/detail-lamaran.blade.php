@@ -1,91 +1,75 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JobsKuy - Detail Lamaran</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: { 50: '#F0F7FF', 100: '#E0F2FE', 500: '#3B82F6', 600: '#2563EB', 700: '#1D4ED8' }
-                    },
-                    fontFamily: { sans: ['Inter', 'sans-serif'] }
-                }
-            }
-        }
-    </script>
-</head>
-<body class="bg-brand-50 text-slate-800 font-sans antialiased min-h-screen">
+@extends('Seeker.layout')
 
-    @php
-        $badge = [
-            'pending'   => 'bg-blue-50 text-brand-600 border-blue-200',
-            'interview' => 'bg-amber-50 text-amber-600 border-amber-200',
-            'accepted'  => 'bg-emerald-50 text-emerald-600 border-emerald-200',
-            'rejected'  => 'bg-red-50 text-red-600 border-red-200',
-        ];
-    @endphp
+@section('title', 'Detail Lamaran | JobsKuy')
 
-    <header class="bg-white border-b border-blue-100 sticky top-0 z-40 px-4 lg:px-8 py-3 shadow-sm">
-        <div class="max-w-3xl mx-auto flex items-center justify-between gap-4">
-            <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center"><i class="fa-solid fa-briefcase text-sm"></i></div>
-                <span class="text-base font-bold text-slate-900 tracking-tight">JobsKuy</span>
-            </div>
-            @include('Seeker.bell-notifikasi')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/notifikasi-seeker.css') }}">
+@endpush
+
+@section('content')
+@php
+    use App\Support\ApplicationStatus as S;
+    $key = $notifStatus ?? S::key($application);
+    $jam = S::timeRange($application);
+@endphp
+
+<div class="nt-page">
+
+    <div class="nt-head">
+        <div class="nt-head-left">
+            <a href="{{ route('notifikasi.index') }}" class="nt-back" aria-label="Kembali ke notifikasi">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <h1>Detail Lamaran</h1>
         </div>
-    </header>
+    </div>
 
-    <main class="max-w-3xl mx-auto px-4 lg:px-8 py-6 space-y-4">
-        <div class="bg-white rounded-2xl p-6 border border-blue-100 shadow-sm">
-            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Lamaran Saya</p>
-            <h1 class="text-xl font-bold text-slate-900 mt-1">{{ $application->jobListing->title }}</h1>
-            <p class="text-xs text-slate-500 mt-0.5">{{ $application->jobListing->recruiter->name }}</p>
+    <div class="nt-card">
+        <p class="nt-eyebrow">Lamaran Saya</p>
+        <h2 class="nt-title" style="display:block;">{{ $application->jobListing->title }}</h2>
+        <p class="nt-sub">{{ $application->jobListing->recruiter->name }}</p>
 
-            <div class="mt-4">
-                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full border {{ $badge[$application->statusKey()] ?? $badge['pending'] }}">
-                    {{ $application->statusLabel() }}
-                </span>
+        <div style="margin-top:14px;">
+            <span class="nt-badge nt-badge--{{ $key }}">{{ $notifStatus ? ($notifLabel ?? ucfirst($notifStatus)) : S::label($application) }}</span>
+        </div>
+    </div>
+
+    @if ($key === 'interview')
+        @php
+            $d = $snapshot ?? [
+                'Tanggal & Waktu' => ($application->interview_date?->copy()->locale('id')->translatedFormat('d F Y') ?? '-').($jam ? ' ('.$jam.')' : ''),
+                'Tempat / Link'   => ($application->interview_location ?? '-').($application->meeting_type ? ' ('.ucfirst($application->meeting_type).')' : ''),
+                'Catatan'         => $application->interview_notes ?: '-',
+            ];
+        @endphp
+        <div class="nt-card">
+            <h2><i class="fa-regular fa-calendar-check"></i> {{ $snapshot ? 'Jadwal Wawancara (sesuai notifikasi)' : 'Jadwal Wawancara Terbaru' }}</h2>
+
+            <div class="nt-field">
+                <small>Tanggal &amp; Waktu</small>
+                <strong>{{ $d['Tanggal & Waktu'] ?? '-' }}</strong>
+            </div>
+
+            <div class="nt-field">
+                <small>Tempat / Link</small>
+                <strong>{{ $d['Tempat / Link'] ?? '-' }}</strong>
+            </div>
+
+            <div class="nt-field">
+                <small>Catatan dari Recruiter</small>
+                <em>{{ $d['Catatan'] ?? '-' }}</em>
             </div>
         </div>
+    @elseif ($key === 'rejected')
+        <div class="nt-card nt-card--red">
+            <h2><i class="fa-regular fa-envelope" style="color:#dc2626;"></i> Pesan dari Pemilik Usaha</h2>
+            <p class="nt-text" style="white-space:pre-line;">{{ ($snapshot['Pesan'] ?? null) ?: $application->rejection_note ?: 'Terima kasih atas antusiasme dan partisipasi Anda. Tetap semangat!' }}</p>
+        </div>
+    @elseif ($key === 'accepted')
+        <div class="nt-card nt-card--green">
+            <p class="nt-text">Selamat, lamaran Anda diterima. Pemilik usaha akan menghubungi Anda.</p>
+        </div>
+    @endif
 
-        @if ($application->statusKey() === 'interview')
-            <div class="bg-white rounded-2xl p-6 border border-blue-100 shadow-sm">
-                <h2 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
-                    <i class="fa-regular fa-calendar-check text-brand-600"></i> Jadwal Wawancara
-                </h2>
-                <div class="space-y-2 text-xs">
-                    <div class="bg-brand-50 p-3 rounded-xl border border-blue-100">
-                        <span class="text-[10px] text-slate-500 block">Tanggal &amp; Waktu</span>
-                        <span class="font-bold text-slate-800">
-                            {{ $application->interview_date?->format('d M Y') ?? '-' }}
-                            {{ $application->interviewTimeRange() ? '('.$application->interviewTimeRange().')' : '' }}
-                        </span>
-                    </div>
-                    <div class="bg-brand-50 p-3 rounded-xl border border-blue-100">
-                        <span class="text-[10px] text-slate-500 block">Tempat / Link</span>
-                        <span class="font-bold text-slate-800">{{ $application->interview_location ?? '-' }}{{ $application->meeting_type ? ' ('.$application->meeting_type.')' : '' }}</span>
-                    </div>
-                    <div class="bg-brand-50 p-3 rounded-xl border border-blue-100">
-                        <span class="text-[10px] text-slate-500 block">Catatan dari Recruiter</span>
-                        <span class="text-slate-700 italic">{{ $application->interview_notes ?? '-' }}</span>
-                    </div>
-                </div>
-            </div>
-        @elseif ($application->statusKey() === 'rejected')
-            <div class="bg-white rounded-2xl p-6 border border-red-100 shadow-sm text-xs text-slate-600">
-                {{ $application->rejection_note ?: 'Terima kasih atas antusiasme dan partisipasi Anda. Tetap semangat!' }}
-            </div>
-        @elseif ($application->statusKey() === 'accepted')
-            <div class="bg-white rounded-2xl p-6 border border-emerald-100 shadow-sm text-xs text-slate-600">
-                Selamat, lamaran Anda diterima. Pemilik usaha akan menghubungi Anda.
-            </div>
-        @endif
-    </main>
-</body>
-</html>
+</div>
+@endsection

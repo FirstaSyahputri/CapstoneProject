@@ -24,7 +24,10 @@ class NotificationController extends Controller
         $notification = $request->user()->notifications()->findOrFail($id);
         $notification->markAsRead();
 
-        return redirect($notification->data['url'] ?? route('notifikasi.index'));
+        $url = $notification->data['url'] ?? route('notifikasi.index');
+
+        // Sertakan id notifikasi agar halaman detail menampilkan isi notifikasi ini (bukan jadwal terbaru).
+        return redirect($url.(str_contains($url, '?') ? '&' : '?').'n='.$notification->id);
     }
 
     public function readAll(Request $request)

@@ -1,6 +1,9 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DevMasukController;
+use App\Http\Controllers\LamaranController;
+use App\Http\Controllers\NotificationController;
+use App\Models\User;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\Recruiter\DashboardController;
 use App\Http\Controllers\Recruiter\RecruiterJobController;
@@ -8,6 +11,9 @@ use App\Http\Controllers\Recruiter\LowonganController;
 use App\Http\Controllers\Recruiter\PelamarController;
 use App\Http\Controllers\Recruiter\StatusLamaranController;
 use App\Http\Controllers\Seeker\SeekerController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 // ========================================
 // HALAMAN UTAMA
@@ -128,3 +134,40 @@ Route::prefix('seeker')
 Route::get('/updatewawancara', function () {
     return view('Seeker.updatewawancara');
 });
+
+// US-13: notifikasi + detail lamaran pencari kerja
+Route::middleware('auth')->group(function () {
+    Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifikasi.index');
+    Route::get('/notifikasi/{id}', [NotificationController::class, 'open'])->name('notifikasi.open');
+    Route::post('/notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifikasi.readAll');
+    Route::get('/lamaran/{application}', [LamaranController::class, 'show'])->name('lamaran.show');
+});
+
+// SEMENTARA: login pura-pura untuk pengujian. HAPUS setelah login asli (US-02) tersedia.
+// Hanya aktif jika APP_ENV=local.
+if (app()->environment('local')) {
+    Route::get('/dev', [DevMasukController::class, 'index'])->name('dev.masuk');
+
+    Route::get('/dev-login/{user}', function (User $user) {
+        Auth::login($user);
+        // Pemilik -> dashboard recruiter; pelamar -> Beranda Seeker (milik teman).
+        return $user->role === 'recruiter'
+            ? redirect()->route('recruiter.dashboard')
+            : redirect()->route('seeker.home');
+    });
+
+    // Aktifkan tombol "Keluar" di sidebar. HAPUS saat US-02 punya route logout sendiri.
+    Route::post('/logout', function (Request $request) {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        return redirect()->route('dev.masuk');
+    })->name('logout');
+
+    Route::get('/dev-logout', function (Request $request) {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        return redirect()->route('dev.masuk');
+    });
+}

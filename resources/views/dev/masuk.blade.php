@@ -61,7 +61,7 @@
                                 <p class="text-sm font-semibold text-slate-900">{{ $l->applicant->name ?? '-' }}</p>
                                 <p class="text-[11px] text-slate-500">{{ $l->jobListing->title ?? '-' }} &middot; Status: {{ $l->status }}</p>
                             </div>
-                            <a href="/profil-pelamar?lamaran={{ $l->id }}" class="text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white px-3 py-2 rounded-lg">Proses</a>
+                            <a href="{{ \Illuminate\Support\Facades\Route::has('recruiter.pelamar.show') ? route('recruiter.pelamar.show', $l) : '/profil-pelamar?lamaran='.$l->id }}" class="text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white px-3 py-2 rounded-lg">Proses</a>
                         </div>
                     @empty
                         <p class="text-xs text-slate-500">Belum ada pelamar.</p>

@@ -34,16 +34,16 @@ class Us13DemoSeeder extends Seeder
 
         $job = JobListing::firstOrCreate(
             ['recruiter_id' => $owner->id, 'title' => 'Office Boy'],
-            ['description' => 'Lowongan contoh untuk uji notifikasi US-13.', 'quota' => 1, 'status' => 1]
+            ['description' => 'Lowongan contoh untuk uji notifikasi US-13.', 'address' => 'Alamat contoh', 'quota' => 1, 'salary' => 'Rp 3.000.000', 'status' => true]
         );
 
         $appBudi = Application::firstOrCreate(
             ['job_listing_id' => $job->id, 'applicant_id' => $budi->id],
-            ['status' => 'Diproses']
+            ['status' => 'pending']
         );
         $appSiti = Application::firstOrCreate(
             ['job_listing_id' => $job->id, 'applicant_id' => $siti->id],
-            ['status' => 'Diproses']
+            ['status' => 'pending']
         );
 
         User::reguard();

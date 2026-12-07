@@ -19,6 +19,19 @@ class LamaranController extends Controller
 
         $application->load('jobListing.recruiter');
 
-        return view('Seeker.detail-lamaran', compact('application'));
+        // Jika dibuka dari sebuah notifikasi, tampilkan rincian yang tersimpan di notifikasi itu.
+        $snapshot = null;
+        $notifStatus = null;
+        $notifLabel = null;
+        if ($request->filled('n')) {
+            $notif = $request->user()->notifications()->find($request->query('n'));
+            if ($notif && (int) ($notif->data['application_id'] ?? 0) === (int) $application->id) {
+                $notifStatus = $notif->data['status'] ?? null;
+                $notifLabel = $notif->data['status_label'] ?? null;
+                $snapshot = ! empty($notif->data['details']) ? $notif->data['details'] : null;
+            }
+        }
+
+        return view('Seeker.detail-lamaran', compact('application', 'snapshot', 'notifStatus', 'notifLabel'));
     }
 }

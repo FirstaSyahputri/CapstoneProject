@@ -717,4 +717,5 @@ Tim JobsKuy</textarea>
     <script
         src="{{ asset('js/profil-pelamar.js') }}?v={{ file_exists(public_path('js/profil-pelamar.js')) ? filemtime(public_path('js/profil-pelamar.js')) : time() }}"
         defer></script>
+    <script src="{{ asset('js/profil-pelamar-aksi.js') }}?v={{ time() }}" defer></script>
 @endsection

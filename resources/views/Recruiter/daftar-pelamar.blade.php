@@ -25,6 +25,14 @@
             'label' => 'Wawancara',
             'class' => 'status-interview',
         ],
+        'accepted' => [
+            'label' => 'Diterima',
+            'class' => 'status-interview',
+        ],
+        'rejected' => [
+            'label' => 'Ditolak',
+            'class' => 'status-pending',
+        ],
     ];
 
     $statusTabs = [
@@ -33,6 +41,8 @@
         'viewed' => 'Dilihat oleh Pemilik',
         'review' => 'Berkas Direview',
         'interview' => 'Wawancara',
+        'accepted' => 'Diterima',
+        'rejected' => 'Ditolak',
     ];
 @endphp
 

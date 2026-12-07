@@ -20,9 +20,16 @@ class StatusLamaranController extends Controller
                     'viewed',
                     'review',
                     'interview',
+                    'accepted',
+                    'rejected',
                 ]),
             ],
         ];
+
+        // US-13: pesan penolakan wajib diisi bila status Ditolak.
+        if ($request->input('status') === 'rejected') {
+            $rules['rejection_note'] = ['required', 'string', 'max:5000'];
+        }
 
         // Jadwal hanya divalidasi jika form interview mengirimkan
         // data jadwal.
@@ -104,6 +111,11 @@ class StatusLamaranController extends Controller
                 ->with('success', 'Status berhasil diubah. Silakan lengkapi jadwal wawancara.')
                 ->with('open_interview_modal', true);
         }
+
+        // US-13: simpan alasan/pesan penolakan; status lain mengosongkannya.
+        $application->rejection_note = $data['status'] === 'rejected'
+            ? ($data['rejection_note'] ?? null)
+            : null;
 
         $application->interview_date = null;
         $application->interview_time = null;

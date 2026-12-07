@@ -1,0 +1,61 @@
+/* US-13: halaman Notifikasi & Detail Lamaran pencari kerja (memakai Seeker.layout) */
+.nt-page { max-width: 720px; margin: 0 auto; padding: 28px 22px 48px; color: #27364a; font-family: 'Inter', sans-serif; }
+.nt-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid #e3e9ef; }
+.nt-head h1 { font-size: 24px; font-weight: 700; margin: 0; color: #0f172a; }
+.nt-head p { margin: 4px 0 0; font-size: 13px; color: #8491a1; }
+.nt-link-btn { border: none; background: none; color: #2469a6; font-size: 13px; font-weight: 600; cursor: pointer; padding: 0; }
+.nt-link-btn:hover { text-decoration: underline; }
+.nt-back { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: #f1f5f9; color: #475569; text-decoration: none; }
+.nt-back:hover { background: #e2e8f0; }
+.nt-head-left { display: flex; align-items: center; gap: 12px; }
+
+.nt-list { display: flex; flex-direction: column; gap: 12px; }
+.nt-item { display: block; text-decoration: none; color: inherit; border-radius: 16px; padding: 16px; border: 1px solid #dbe7f5; background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,.05); transition: box-shadow .15s; }
+.nt-item:hover { box-shadow: 0 4px 12px rgba(15,23,42,.1); }
+.nt-item--unread { background: #f0f7ff; border-color: #3b82f6; }
+.nt-item-row { display: flex; align-items: flex-start; gap: 12px; }
+.nt-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: #f1f5f9; color: #94a3b8; }
+.nt-item--unread .nt-icon { background: #dbeafe; color: #2563eb; }
+.nt-body { flex: 1; min-width: 0; }
+.nt-msg { margin: 0; font-size: 14px; line-height: 1.5; color: #64748b; font-weight: 400; }
+.nt-item--unread .nt-msg { color: #0f172a; font-weight: 700; }
+.nt-details { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.nt-details > div { background: #fff; border: 1px solid #dbe7f5; border-radius: 10px; padding: 8px 10px; }
+.nt-item--unread .nt-details > div { background: #f8fbff; }
+.nt-details small { display: block; font-size: 10px; color: #64748b; margin-bottom: 2px; }
+.nt-details span { display: block; font-size: 12px; line-height: 1.4; color: #1e293b; white-space: pre-line; word-break: break-word; }
+.nt-meta { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.nt-time { font-size: 11px; color: #94a3b8; }
+.nt-dot { width: 9px; height: 9px; border-radius: 9999px; background: #2563eb; margin-top: 6px; flex-shrink: 0; }
+
+.nt-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 9999px; border: 1px solid; }
+.nt-badge--pending   { background: #eff6ff; color: #2563eb; border-color: #bfdbfe; }
+.nt-badge--viewed    { background: #f0f9ff; color: #0284c7; border-color: #bae6fd; }
+.nt-badge--review    { background: #f5f3ff; color: #7c3aed; border-color: #ddd6fe; }
+.nt-badge--interview { background: #fffbeb; color: #d97706; border-color: #fde68a; }
+.nt-badge--accepted  { background: #ecfdf5; color: #059669; border-color: #a7f3d0; }
+.nt-badge--rejected  { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+.nt-empty { text-align: center; padding: 64px 12px; }
+.nt-empty-icon { width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 16px; background: #fff; border: 1px solid #dbe7f5; color: #94a3b8; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.nt-empty strong { display: block; font-size: 14px; color: #334155; }
+.nt-empty span { font-size: 12px; color: #8491a1; }
+
+.nt-card { background: #fff; border: 1px solid #dbe7f5; border-radius: 16px; padding: 22px; box-shadow: 0 1px 2px rgba(15,23,42,.05); margin-bottom: 14px; }
+.nt-card--red { border-color: #fecaca; }
+.nt-card--green { border-color: #a7f3d0; }
+.nt-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #64748b; margin: 0; }
+.nt-title { font-size: 20px; font-weight: 700; color: #0f172a; margin: 6px 0 2px; }
+.nt-sub { font-size: 12px; color: #8491a1; margin: 0; }
+.nt-card h2 { font-size: 14px; font-weight: 700; color: #0f172a; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+.nt-card h2 i { color: #2563eb; }
+.nt-field { background: #f0f7ff; border: 1px solid #dbe7f5; border-radius: 12px; padding: 12px; margin-bottom: 8px; font-size: 13px; }
+.nt-field small { display: block; font-size: 10px; color: #64748b; margin-bottom: 3px; }
+.nt-field strong { color: #1e293b; }
+.nt-field em { color: #475569; }
+.nt-text { font-size: 13px; line-height: 1.6; color: #475569; margin: 0; }
+
+@media (max-width: 560px) {
+    .nt-page { padding: 18px 12px 36px; }
+    .nt-head h1 { font-size: 20px; }
+}

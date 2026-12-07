@@ -1,17 +1,26 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lowongan Kerja Saya</title>
-    <!-- Memanggil CSS Terpisah -->
-    <link rel="stylesheet" href="{{ asset('css/lowongan-saya.css') }}">
-    <!-- FontAwesome untuk ikon -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-</head>
-<body>
+@extends('Recruiter.layout')
 
-    <div class="dashboard-container">
+@section('title', 'Lowongan Kerja Saya')
+
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('css/lowongan-saya.css') }}">
+    <style>
+        /* lowongan-saya.css dibuat untuk halaman berdiri sendiri; netralkan aturan
+           body-nya agar tidak menggeser sidebar & header dari Recruiter.layout. */
+        body {
+            margin: 0 !important;
+            padding: 0 !important;
+            display: block !important;
+            align-items: initial !important;
+            justify-content: initial !important;
+            min-height: 0 !important;
+            height: auto !important;
+        }
+    </style>
+@endpush
+
+@section('content')
+<div class="dashboard-container">
         <!-- Header / Navigasi Atas -->
         <div class="header-section">
             <h1 class="page-title">Lowongan Kerja Saya</h1>
@@ -102,6 +111,4 @@
             }
         });
     </script>
-
-</body>
-</html>
+@endsection

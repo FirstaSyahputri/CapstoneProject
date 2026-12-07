@@ -71,13 +71,31 @@
         <!-- HEADER ACTIONS -->
         <div class="seeker-header-actions">
 
-            <button type="button" aria-label="Notifikasi">
+            {{-- US-13: lonceng membuka halaman notifikasi + badge belum dibaca --}}
+            @php $unreadNotif = auth()->check() ? auth()->user()->unreadNotifications()->count() : 0; @endphp
+            <button type="button" aria-label="Notifikasi" title="Notifikasi"
+                    style="position:relative;"
+                    onclick="window.location='{{ route('notifikasi.index') }}'">
                 <i class="fa-regular fa-bell"></i>
+                @if ($unreadNotif > 0)
+                    <span style="position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9999px;background:#DC2626;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;">
+                        {{ $unreadNotif > 9 ? '9+' : $unreadNotif }}
+                    </span>
+                @endif
             </button>
 
             <button type="button" aria-label="Profil">
                 <i class="fa-regular fa-user"></i>
             </button>
+
+            @if (Route::has('logout'))
+                <form action="{{ route('logout') }}" method="POST" style="display:inline;margin:0;">
+                    @csrf
+                    <button type="submit" aria-label="Keluar" title="Keluar">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </form>
+            @endif
 
         </div>
 

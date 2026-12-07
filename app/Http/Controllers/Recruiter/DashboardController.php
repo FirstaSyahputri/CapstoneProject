@@ -3,25 +3,35 @@
 namespace App\Http\Controllers\Recruiter;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\DB;
+use App\Models\Application;
+use App\Models\JobListing;
 
-
+/*
+ * Perbaikan: dashboard membaca tabel yang benar-benar ada di migration kelompok,
+ * yaitu job_listings (lowongan) dan applications (lamaran), sama seperti
+ * LowonganController, RecruiterJobController, dan PelamarController.
+ * Sebelumnya membaca tabel `lowongans` dan `applicants` yang tidak pernah dibuat.
+ */
 class DashboardController extends Controller
 {
     public function index()
     {
+        // Lowongan yang statusnya aktif (kolom status bertipe boolean).
+        $jumlahLowongan = JobListing::where('status', true)->count();
 
-        // 1. Menghitung jumlah total lowongan aktif milik penyedia (misal berdasarkan id user yang login)
+        // Jumlah lamaran masuk; sama dengan total di halaman Daftar Pelamar.
+        $jumlahPelamar = Application::count();
 
-        $jumlahLowongan = DB::table('lowongans')->where('status', 'aktif')->count();
+        // 5 lamaran terbaru untuk bagian "Pelamar Terbaru".
+        $pelamarTerbaru = Application::with(['applicant', 'jobListing'])
+            ->latest()
+            ->take(5)
+            ->get();
 
-        // 2. Menghitung jumlah total pelamar yang masuk ke lowongan tersebut
-
-        $jumlahPelamar = DB::table('applicants')->count();
-
-        // 3. Kirim data angka tersebut ke view Blade dashboard
-
-        return view('Recruiter.dashboard-penyedia', compact('jumlahLowongan', 'jumlahPelamar'));
-
+        return view('Recruiter.dashboard-penyedia', compact(
+            'jumlahLowongan',
+            'jumlahPelamar',
+            'pelamarTerbaru'
+        ));
     }
 }

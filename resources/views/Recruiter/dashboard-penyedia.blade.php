@@ -1,109 +1,116 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Penyedia - JobsKuy</title>
-    <!-- Font & Icon -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    <link rel="stylesheet" href="{{ asset('css/dashboard-penyedia.css') }}">
-</head>
-<body>
+@extends('Recruiter.layout')
 
-    <div class="app-layout">
-        <!-- KONTEN UTAMA DASHBOARD -->
-        <main class="main-content">
-            <div class="dashboard-container">
-                <!-- TOPBAR -->
-                <header class="topbar">
-                    <div class="topbar-left">
-                        <h1>Dashboard</h1>
-                    </div>
-                </header>
+@section('title', 'Dashboard Recruiter')
 
-                <!-- STAT CARDS & TOMBOL -->
-                <div class="top-section-grid">
-                    <div class="stats-group">
-                        <div class="stat-card">
-                            <div class="stat-info">
-                                <span class="stat-label">Daftar Pelamar</span>
-                                <span class="stat-number">{{ $jumlahPelamar }}</span>
-                            </div>
-                            <div class="stat-icon">
-                                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                            </div>
-                        </div>
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/dashboard-recruiter.css') }}">
+@endpush
 
-                        <div class="stat-card">
-                            <div class="stat-info">
-                                <span class="stat-label">Lowongan Kerja Saya</span>
-                                <span class="stat-number">{{ $jumlahLowongan }}</span>
-                            </div>
-                            <div class="stat-icon">
-                                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
-                            </div>
-                        </div>
-                    </div>
+@section('content')
+@php
+    // Label dan warna lencana status lamaran (sama dengan halaman Daftar Pelamar).
+    $statusMap = [
+        'pending'   => ['label' => 'Lamaran Terkirim',     'class' => 'dr-badge--pending'],
+        'viewed'    => ['label' => 'Dilihat oleh Pemilik', 'class' => 'dr-badge--viewed'],
+        'review'    => ['label' => 'Berkas Direview',      'class' => 'dr-badge--review'],
+        'interview' => ['label' => 'Wawancara',            'class' => 'dr-badge--interview'],
+        'accepted'  => ['label' => 'Diterima',             'class' => 'dr-badge--accepted'],
+        'rejected'  => ['label' => 'Ditolak',              'class' => 'dr-badge--rejected'],
+    ];
 
-                    <div class="action-group">
-                        <a href="{{ route('buat-lowongan') }}" class="btn-primary">
-                            <i class="ph ph-plus-circle" style="font-size: 20px; vertical-align: middle; margin-right: 6px;"></i>
-                            Buat Lowongan Baru
-                        </a>
-                    </div>
-                </div>
+    $pelamarTerbaru = $pelamarTerbaru ?? collect();
+@endphp
 
-                <!-- REVIEW PELAMAR SECTION -->
-                <section class="review-section">
-                    <h3>Review Pelamar :</h3>
+<div class="dr-page">
+    <main class="dr-card">
 
-                    <div class="applicant-grid">
-                        <!-- Item Pelamar 1 -->
-                        <div class="applicant-card">
-                            <div class="applicant-left">
-                                <img src="{{ asset('images/budi.png') }}" alt="Budi Santoso" class="applicant-img">
-                                <div class="applicant-info">
-                                    <h4>Budi Santoso</h4>
-                                    <p class="role">Pelamar Satpam</p>
-                                    <p class="requirements">Ijazah & SKCK</p>
-                                </div>
-                            </div>
-                            <span class="arrow">&rsaquo;</span>
-                        </div>
+        <header class="dr-header">
+            <h1 class="dr-title">Dashboard</h1>
+        </header>
 
-                        <!-- Item Pelamar 2 -->
-                        <div class="applicant-card">
-                            <div class="applicant-left">
-                                <img src="{{ asset('images/faris.png') }}" alt="Faris Effendi" class="applicant-img">
-                                <div class="applicant-info">
-                                    <h4>Faris Effendi</h4>
-                                    <p class="role">Pelamar Kasir</p>
-                                    <p class="requirements">Ijazah</p>
-                                </div>
-                            </div>
-                            <span class="arrow">&rsaquo;</span>
-                        </div>
+        <div class="dr-divider"></div>
 
-                        <!-- Item Pelamar 3 -->
-                        <div class="applicant-card">
-                            <div class="applicant-left">
-                                <img src="{{ asset('images/rudiansyah.png') }}" alt="Rudiansyah" class="applicant-img">
-                                <div class="applicant-info">
-                                    <h4>Rudiansyah</h4>
-                                    <p class="role">Pelamar Kasir</p>
-                                    <p class="requirements">Ijazah & SKCK</p>
-                                </div>
-                            </div>
-                            <span class="arrow">&rsaquo;</span>
-                        </div>
-                    </div>
-                </section>
+        {{-- Ringkasan --}}
+        <section class="dr-summary" aria-label="Ringkasan">
+            <a href="{{ route('recruiter.pelamar.index') }}" class="dr-stat">
+                <span class="dr-stat-icon" aria-hidden="true">
+                    <i class="fa-solid fa-users"></i>
+                </span>
+                <span class="dr-stat-text">
+                    <span class="dr-stat-label">Daftar Pelamar</span>
+                    <span class="dr-stat-number">{{ $jumlahPelamar }}</span>
+                </span>
+            </a>
+
+            <a href="{{ route('recruiter.lowongan.index') }}" class="dr-stat">
+                <span class="dr-stat-icon" aria-hidden="true">
+                    <i class="fa-solid fa-briefcase"></i>
+                </span>
+                <span class="dr-stat-text">
+                    <span class="dr-stat-label">Lowongan Kerja Aktif</span>
+                    <span class="dr-stat-number">{{ $jumlahLowongan }}</span>
+                </span>
+            </a>
+
+            <a href="{{ route('recruiter.lowongan.create') }}" class="dr-cta">
+                <i class="fa-solid fa-circle-plus" aria-hidden="true"></i>
+                Buat Lowongan Baru
+            </a>
+        </section>
+
+        {{-- Pelamar terbaru --}}
+        <section class="dr-section" aria-labelledby="drRecentTitle">
+            <div class="dr-section-head">
+                <h2 class="dr-section-title" id="drRecentTitle">Pelamar Terbaru</h2>
+
+                @if ($pelamarTerbaru->isNotEmpty())
+                    <a href="{{ route('recruiter.pelamar.index') }}" class="dr-link">
+                        Lihat semua
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                @endif
             </div>
-        </main>
-    </div>
 
-</body>
-</html>
+            <div class="dr-list">
+                @forelse ($pelamarTerbaru as $app)
+                    @php
+                        $applicant = $app->applicant;
+                        $name      = $applicant->name ?? 'Nama belum tersedia';
+                        $photo     = $applicant->photo_path ?? null;
+                        $jobTitle  = $app->jobListing->title ?? 'Posisi tidak tersedia';
+                        $status    = $statusMap[$app->status] ?? [
+                            'label' => ucfirst((string) $app->status),
+                            'class' => 'dr-badge--pending',
+                        ];
+                    @endphp
+
+                    <a href="{{ route('recruiter.pelamar.show', $app) }}" class="dr-item">
+                        <span class="dr-avatar" aria-hidden="true">
+                            @if ($photo)
+                                <img src="{{ asset('storage/'.$photo) }}" alt="">
+                            @else
+                                {{ strtoupper(mb_substr($name, 0, 1)) }}
+                            @endif
+                        </span>
+
+                        <span class="dr-item-info">
+                            <span class="dr-item-name">{{ $name }}</span>
+                            <span class="dr-item-job">Pelamar {{ $jobTitle }}</span>
+                        </span>
+
+                        <span class="dr-badge {{ $status['class'] }}">{{ $status['label'] }}</span>
+
+                        <i class="fa-solid fa-chevron-right dr-item-arrow" aria-hidden="true"></i>
+                    </a>
+                @empty
+                    <p class="dr-empty">
+                        <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+                        <span>Belum ada pelamar. Lamaran yang masuk akan tampil di sini.</span>
+                    </p>
+                @endforelse
+            </div>
+        </section>
+
+    </main>
+</div>
+@endsection
