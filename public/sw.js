@@ -18,13 +18,11 @@
                if (res.ok) info = await res.json();
            } catch (e) { /* pakai teks bawaan */ }
    
-           // 3) Jika tab JobsKuy sedang tampil di layar, cukup badge-nya saja; tanpa popup ganda.
-           var tampil = wins.some(function (w) { return w.visibilityState === 'visible'; });
-           if (tampil) return;
-   
+           // 3) Tampilkan popup. 'tag' yang sama menggantikan popup lama, jadi tidak bertumpuk.
            await self.registration.showNotification(info.title || 'JobsKuy', {
                body: info.body,
                tag: info.tag || 'jobskuy',
+               renotify: true,   // popup dengan tag sama tetap berbunyi & tampil lagi
                data: { url: info.url || '/notifikasi' },
                icon: '/favicon.ico'
            });

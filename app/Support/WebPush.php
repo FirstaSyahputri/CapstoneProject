@@ -80,14 +80,29 @@ class WebPush
                 $p = parse_url($sub->endpoint);
                 $audience = $p['scheme'].'://'.$p['host'].(isset($p['port']) ? ':'.$p['port'] : '');
 
-                $res = Http::timeout(5)
-                    ->withHeaders([
-                        'Authorization' => 'vapid t='.self::jwt($audience).', k='.config('webpush.public_key'),
-                        'TTL'           => '86400',
-                        'Urgency'       => 'high',
-                    ])
-                    ->withBody('', 'application/octet-stream')
-                    ->post($sub->endpoint);
+                // Jaringan bisa lambat (DNS/koneksi): paksa IPv4, beri waktu lebih, coba maksimal 2 kali.
+                $res = null;
+                for ($i = 1; $i <= 2; $i++) {
+                    try {
+                        $res = Http::connectTimeout(8)
+                            ->timeout(10)
+                            ->withOptions(['force_ip_resolve' => 'v4'])
+                            ->withHeaders([
+                                'Authorization' => 'vapid t='.self::jwt($audience).', k='.config('webpush.public_key'),
+                                'TTL'           => '86400',
+                                'Urgency'       => 'high',
+                            ])
+                            ->withBody('', 'application/octet-stream')
+                            ->post($sub->endpoint);
+                        break;
+                    } catch (\Illuminate\Http\Client\ConnectionException $e) {
+                        Log::warning("WebPush error (percobaan {$i}): ".$e->getMessage());
+                    }
+                }
+
+                if ($res === null) {
+                    continue;
+                }
 
                 if ($res->successful()) {
                     $ok++;
