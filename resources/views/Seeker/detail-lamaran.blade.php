@@ -43,7 +43,7 @@
             ];
         @endphp
         <div class="nt-card">
-            <h2><i class="fa-regular fa-calendar-check"></i> {{ $snapshot ? 'Jadwal Wawancara (sesuai notifikasi)' : 'Jadwal Wawancara Terbaru' }}</h2>
+            <h2><i class="fa-regular fa-calendar-check"></i> {{ $snapshot ? 'Jadwal Wawancara' : 'Jadwal Wawancara Terbaru' }}</h2>
 
             <div class="nt-field">
                 <small>Tanggal &amp; Waktu</small>

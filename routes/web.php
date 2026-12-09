@@ -3,6 +3,7 @@
 use App\Http\Controllers\DevMasukController;
 use App\Http\Controllers\LamaranController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PushController;
 use App\Models\User;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\Recruiter\DashboardController;
@@ -138,9 +139,14 @@ Route::get('/updatewawancara', function () {
 // US-13: notifikasi + detail lamaran pencari kerja
 Route::middleware('auth')->group(function () {
     Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifikasi.index');
+    Route::get('/notifikasi/jumlah', [NotificationController::class, 'jumlah'])->name('notifikasi.jumlah');
     Route::get('/notifikasi/{id}', [NotificationController::class, 'open'])->name('notifikasi.open');
     Route::post('/notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifikasi.readAll');
+    Route::post('/push/subscribe', [PushController::class, 'subscribe'])->name('push.subscribe');
+    Route::post('/push/unsubscribe', [PushController::class, 'unsubscribe'])->name('push.unsubscribe');
+    Route::get('/push/terbaru', [PushController::class, 'terbaru'])->name('push.terbaru');
     Route::get('/lamaran/{application}', [LamaranController::class, 'show'])->name('lamaran.show');
+
 });
 
 // SEMENTARA: login pura-pura untuk pengujian. HAPUS setelah login asli (US-02) tersedia.

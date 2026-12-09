@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Application;
+use App\Notifications\Channels\WebPushChannel;
 use App\Support\ApplicationStatus;
 use Illuminate\Notifications\Notification;
 
@@ -14,7 +15,8 @@ class ApplicationStatusChanged extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['database'];
+       // database = riwayat di halaman Notifikasi; WebPushChannel = popup di perangkat pelamar.
+       return ['database', WebPushChannel::class];
     }
 
     public function toDatabase(object $notifiable): array
@@ -25,24 +27,29 @@ class ApplicationStatusChanged extends Notification
         $company  = $app->jobListing->recruiter->name ?? 'Perusahaan';
         $label    = ApplicationStatus::label($app);
 
-        if ($this->jadwalSaja) {
-            // Status tetap Wawancara, hanya jadwalnya yang diisi/diubah.
-            $message = "Jadwal wawancara lamaran {$jobTitle} di {$company}: "
-                .$app->interview_date->copy()->locale('id')->translatedFormat('d F Y')
-                .(ApplicationStatus::timeRange($app) ? ', '.ApplicationStatus::timeRange($app) : '');
-        } else {
-            $message = "Lamaran {$jobTitle} di {$company} kini berstatus: {$label}";
+        $key = ApplicationStatus::key($app);
 
-            if (ApplicationStatus::key($app) === 'interview' && $app->interview_date) {
-                $message .= ' ('.$app->interview_date->copy()->locale('id')->translatedFormat('d F Y');
-                $message .= ApplicationStatus::timeRange($app) ? ', '.ApplicationStatus::timeRange($app).')' : ')';
-            }
+        // Kalimat jadwal: "Jumat, 25 Desember 2026, pukul 08:00 - 09:00 WIB"
+        $jadwal = '';
+        if ($app->interview_date) {
+            $jadwal = $app->interview_date->copy()->locale('id')->translatedFormat('l, d F Y')
+                .(ApplicationStatus::timeRange($app) ? ', pukul '.ApplicationStatus::timeRange($app) : '');
+        }
+
+        if ($key === 'interview' && $jadwal !== '') {
+            // Berlaku untuk perubahan status ke Wawancara maupun perubahan jadwal saja.
+            $message = "Kamu diundang wawancara untuk {$jobTitle} di {$company} pada {$jadwal}";
+        } elseif ($key === 'accepted') {
+            $message = "Selamat! Lamaran {$jobTitle} di {$company} diterima";
+        } elseif ($key === 'rejected') {
+            $message = "Mohon maaf, lamaran {$jobTitle} di {$company} belum dapat dilanjutkan";
+        } else {
+            $message = "Status lamaran {$jobTitle} di {$company} kini: {$label}";
         }
 
         // Salinan isi saat notifikasi dibuat, supaya tiap notifikasi menampilkan datanya sendiri
         // (halaman detail lamaran selalu menampilkan data terbaru).
         $details = [];
-        $key = ApplicationStatus::key($app);
 
         if ($key === 'interview' && $app->interview_date) {
             $details = array_filter([

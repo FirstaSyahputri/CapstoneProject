@@ -17,6 +17,19 @@ class NotificationController extends Controller
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 
+    /** Dipanggil berkala oleh browser (polling) untuk memperbarui badge lonceng. */
+    public function jumlah(Request $request)
+    {
+        $user = $request->user();
+
+        return response()
+            ->json([
+                'unread' => $user->unreadNotifications()->count(),
+                'latest' => optional($user->notifications()->latest()->first())->id,
+            ])
+            ->header('Cache-Control', 'no-store');
+    }
+
     public function open(Request $request, string $id)
     {
         // Pencarian hanya di notifikasi milik user yang login:
