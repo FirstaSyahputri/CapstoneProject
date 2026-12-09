@@ -110,6 +110,12 @@ Route::prefix('recruiter')
             ->whereNumber('application')
             ->name('pesan.show');
 
+        // Hapus satu pesan
+        Route::delete('/pesan/{application}/hapus/{message}', [PesanController::class, 'destroyMessage'])
+            ->whereNumber('application')
+            ->whereNumber('message')
+            ->name('pesan.message.destroy');
+
     });
 
 

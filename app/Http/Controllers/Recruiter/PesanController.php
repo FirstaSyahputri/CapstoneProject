@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Recruiter;
 
 use App\Http\Controllers\Controller;
 use App\Models\Application;
-use Illuminate\Http\Request;
 use App\Models\ApplicationMessage;
+use Illuminate\Http\Request;
 use Carbon\Carbon;
 
 class PesanController extends Controller
@@ -19,9 +19,9 @@ class PesanController extends Controller
                 $query->latest();
             },
         ])
-            ->whereHas('messages')
             ->withMax('messages', 'created_at')
             ->orderByDesc('messages_max_created_at')
+            ->orderByDesc('created_at')
             ->paginate(12);
 
         return view(
@@ -32,11 +32,6 @@ class PesanController extends Controller
 
     public function show(Application $application)
     {
-        abort_unless(
-            $application->messages()->exists(),
-            404
-        );
-
         $application->load([
             'applicant',
             'jobListing',
@@ -56,10 +51,25 @@ class PesanController extends Controller
         Application $application
     ) {
         $validated = $request->validate([
-            'interview_date' => ['required', 'date', 'after_or_equal:today'],
-            'interview_time' => ['required', 'date_format:H:i'],
-            'interview_location' => ['required', 'string', 'max:255'],
-            'interview_note' => ['nullable', 'string', 'max:2000'],
+            'interview_date' => [
+                'required',
+                'date',
+                'after_or_equal:today'
+            ],
+            'interview_time' => [
+                'required',
+                'date_format:H:i'
+            ],
+            'interview_location' => [
+                'required',
+                'string',
+                'max:255'
+            ],
+            'interview_note' => [
+                'nullable',
+                'string',
+                'max:2000'
+            ],
         ], [
             'interview_date.required' => 'Tanggal wawancara wajib diisi.',
             'interview_date.after_or_equal' => 'Tanggal wawancara tidak boleh sebelum hari ini.',
@@ -68,6 +78,7 @@ class PesanController extends Controller
         ]);
 
         $date = Carbon::parse($validated['interview_date'])
+            ->locale('id')
             ->translatedFormat('d F Y');
 
         $time = Carbon::createFromFormat(
@@ -99,6 +110,24 @@ class PesanController extends Controller
 
         return redirect()
             ->route('recruiter.pesan.show', $application->id)
-            ->with('success', 'Undangan wawancara berhasil dikirim kepada kandidat.');
+            ->with(
+                'success',
+                'Undangan wawancara berhasil dikirim kepada kandidat.'
+            );
+    }
+
+    public function destroyMessage(
+        Application $application,
+        ApplicationMessage $message
+    ) {
+        if ((int) $message->application_id !== (int) $application->id) {
+            abort(404);
+        }
+
+        $message->delete();
+
+        return redirect()
+            ->route('recruiter.pesan.show', $application->id)
+            ->with('success', 'Pesan berhasil dihapus.');
     }
 }

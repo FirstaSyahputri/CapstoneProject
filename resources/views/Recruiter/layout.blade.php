@@ -23,7 +23,6 @@
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     >
 
-    <!-- CSS -->
     <link rel="stylesheet" href="{{ asset('css/color-palette.css') }}">
     <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}">
 
@@ -36,7 +35,6 @@
 
     <aside class="recruiter-sidebar">
 
-        <!-- Profil Recruiter -->
         <div class="sidebar-profile">
             <div class="sidebar-avatar">
                 <i class="fa-solid fa-user"></i>
@@ -53,7 +51,6 @@
             </div>
         </div>
 
-        <!-- Navigasi -->
         <nav class="sidebar-nav">
 
             <a
@@ -86,6 +83,7 @@
             >
                 <i class="fa-solid fa-users"></i>
                 <span>Daftar Pelamar</span>
+            </a>
 
             <a
                 href="{{ route('recruiter.pesan.index') }}"
@@ -133,7 +131,6 @@
 
     <div class="recruiter-main">
 
-        <!-- HEADER -->
         <header class="recruiter-header">
 
             <div class="header-left">
@@ -168,7 +165,6 @@
 
             <div class="header-actions">
 
-                <!-- Notifikasi -->
                 <button
                     type="button"
                     class="header-icon-button"
@@ -179,7 +175,6 @@
                     <span class="notification-dot"></span>
                 </button>
 
-                <!-- Profil Recruiter -->
                 <button
                     type="button"
                     class="header-profile"
@@ -205,7 +200,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-
 <script src="{{ asset('js/sidebar.js') }}"></script>
 
 @stack('scripts')
@@ -213,4 +207,3 @@
 
 </body>
 </html>
-
