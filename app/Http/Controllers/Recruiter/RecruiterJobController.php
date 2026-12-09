@@ -13,6 +13,12 @@ use Illuminate\View\View;
 
 class RecruiterJobController extends Controller
 {
+    /*
+    |--------------------------------------------------------------------------
+    | DAFTAR LOWONGAN
+    |--------------------------------------------------------------------------
+    */
+
     public function index(): View
     {
         $lowongansAktif = JobListing::with('syaratDokumen')
@@ -35,21 +41,41 @@ class RecruiterJobController extends Controller
         );
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | DETAIL LOWONGAN
+    |--------------------------------------------------------------------------
+    */
+
     public function showDetail(int $jobListing): View
     {
         $job = JobListing::with('syaratDokumen')
             ->findOrFail($jobListing);
 
-        return view('Recruiter.detail-lowongan', compact('job'));
+        return view(
+            'Recruiter.detail-lowongan',
+            compact('job')
+        );
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | UPDATE LOWONGAN
+    |--------------------------------------------------------------------------
+    */
 
     public function update(
         Request $request,
         int $jobListing
     ): JsonResponse|RedirectResponse {
 
-        $job = JobListing::with('syaratDokumen')
-            ->findOrFail($jobListing);
+        $job = JobListing::findOrFail($jobListing);
+
+        /*
+        |--------------------------------------------------------------------------
+        | VALIDASI DATA
+        |--------------------------------------------------------------------------
+        */
 
         $validated = $request->validate([
             'namaPekerjaan' => [
@@ -58,112 +84,191 @@ class RecruiterJobController extends Controller
                 'min:3',
                 'max:150',
             ],
+
             'deskripsi' => [
                 'required',
                 'string',
                 'min:10',
             ],
+
             'alamat' => [
                 'required',
                 'string',
                 'max:2000',
             ],
+
             'kuota' => [
                 'required',
                 'integer',
                 'min:1',
                 'max:1000',
             ],
+
             'gaji' => [
                 'required',
                 'string',
                 'max:100',
                 'regex:/\d/',
             ],
+
             'deadline' => [
                 'required',
                 'date',
                 'after_or_equal:today',
             ],
+
             'status' => [
                 'sometimes',
                 'boolean',
             ],
+
+            'latitude' => [
+                'nullable',
+                'numeric',
+                'between:-90,90',
+            ],
+
+            'longitude' => [
+                'nullable',
+                'numeric',
+                'between:-180,180',
+            ],
+
             'dokumen' => [
                 'required',
                 'array',
                 'min:1',
                 'max:10',
             ],
+
             'dokumen.*' => [
                 'required',
                 'string',
                 'min:1',
                 'max:30',
             ],
+
         ], [
             'namaPekerjaan.required' =>
                 'Nama pekerjaan wajib diisi.',
+
             'namaPekerjaan.min' =>
                 'Nama pekerjaan minimal 3 karakter.',
+
+            'namaPekerjaan.max' =>
+                'Nama pekerjaan maksimal 150 karakter.',
+
             'deskripsi.required' =>
                 'Deskripsi pekerjaan wajib diisi.',
+
             'deskripsi.min' =>
                 'Deskripsi pekerjaan minimal 10 karakter.',
+
             'alamat.required' =>
                 'Alamat pekerjaan wajib diisi.',
+
             'kuota.required' =>
                 'Batas maksimal pelamar wajib diisi.',
+
             'kuota.integer' =>
                 'Batas pelamar harus berupa bilangan bulat.',
+
             'kuota.min' =>
                 'Minimal batas pelamar adalah 1.',
+
             'kuota.max' =>
                 'Maksimal batas pelamar adalah 1000.',
+
             'gaji.required' =>
                 'Rentang gaji wajib diisi.',
+
             'gaji.regex' =>
                 'Rentang gaji harus mengandung angka.',
+
             'deadline.required' =>
                 'Batas akhir lamaran wajib diisi.',
+
             'deadline.date' =>
                 'Format deadline tidak valid.',
+
             'deadline.after_or_equal' =>
                 'Deadline tidak boleh sebelum hari ini.',
+
+            'latitude.numeric' =>
+                'Latitude harus berupa angka.',
+
+            'latitude.between' =>
+                'Nilai latitude tidak valid.',
+
+            'longitude.numeric' =>
+                'Longitude harus berupa angka.',
+
+            'longitude.between' =>
+                'Nilai longitude tidak valid.',
+
             'dokumen.required' =>
                 'Tambahkan minimal satu syarat dokumen.',
+
             'dokumen.min' =>
                 'Minimal satu syarat dokumen harus tersedia.',
+
             'dokumen.max' =>
                 'Maksimal 10 syarat dokumen.',
+
             'dokumen.*.required' =>
                 'Nama dokumen tidak boleh kosong.',
+
             'dokumen.*.max' =>
                 'Nama dokumen maksimal 30 karakter.',
         ]);
 
-        // Bersihkan nama dokumen.
+        /*
+        |--------------------------------------------------------------------------
+        | VALIDASI KOORDINAT
+        |--------------------------------------------------------------------------
+        */
+
+        $latitude = array_key_exists('latitude', $validated)
+            ? $validated['latitude']
+            : $job->latitude;
+
+        $longitude = array_key_exists('longitude', $validated)
+            ? $validated['longitude']
+            : $job->longitude;
+
+        if (($latitude === null) !== ($longitude === null)) {
+            throw ValidationException::withMessages([
+                'latitude' =>
+                    'Koordinat lokasi harus lengkap. Pilih titik lokasi pada peta.',
+            ]);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | VALIDASI SYARAT DOKUMEN
+        |--------------------------------------------------------------------------
+        */
+
         $dokumen = collect($validated['dokumen'])
             ->map(fn ($nama) => trim($nama))
             ->values();
 
-        // Tolak dokumen yang kosong setelah spasi dibuang.
         if ($dokumen->contains(fn ($nama) => $nama === '')) {
             throw ValidationException::withMessages([
-                'dokumen' => 'Nama dokumen tidak boleh kosong.',
+                'dokumen' =>
+                    'Nama dokumen tidak boleh kosong.',
             ]);
         }
 
-        // Periksa ulang panjang nama setelah trim.
         if ($dokumen->contains(
             fn ($nama) => mb_strlen($nama) > 30
         )) {
             throw ValidationException::withMessages([
-                'dokumen' => 'Nama dokumen maksimal 30 karakter.',
+                'dokumen' =>
+                    'Nama dokumen maksimal 30 karakter.',
             ]);
         }
 
-        // Nama dokumen tidak boleh duplikat.
         $namaDokumenUnik = $dokumen
             ->map(fn ($nama) => mb_strtolower($nama))
             ->unique()
@@ -171,17 +276,27 @@ class RecruiterJobController extends Controller
 
         if ($namaDokumenUnik !== $dokumen->count()) {
             throw ValidationException::withMessages([
-                'dokumen' => 'Nama dokumen tidak boleh duplikat.',
+                'dokumen' =>
+                    'Nama dokumen tidak boleh duplikat.',
             ]);
         }
 
-        // Petakan nama input form ke kolom database.
+        /*
+        |--------------------------------------------------------------------------
+        | SIMPAN PERUBAHAN DALAM TRANSAKSI
+        |--------------------------------------------------------------------------
+        */
+
         DB::transaction(function () use (
             $job,
             $validated,
             $dokumen,
-            $request
+            $request,
+            $latitude,
+            $longitude
         ) {
+
+            // Update informasi utama lowongan.
             $job->update([
                 'title' => trim($validated['namaPekerjaan']),
                 'description' => trim($validated['deskripsi']),
@@ -190,42 +305,89 @@ class RecruiterJobController extends Controller
                 'salary' => trim($validated['gaji']),
                 'status' => $request->boolean('status'),
                 'deadline' => $validated['deadline'],
+                'latitude' => $latitude,
+                'longitude' => $longitude,
             ]);
 
-            // Sinkronkan dokumen dengan isi form terbaru.
+            // Hapus seluruh syarat dokumen sebelumnya.
             $job->syaratDokumen()->delete();
 
+            // Simpan seluruh syarat dokumen terbaru.
             $job->syaratDokumen()->createMany(
-                $dokumen->map(fn ($nama) => [
-                    'nama_dokumen' => $nama,
-                ])->all()
+                $dokumen->map(function ($nama) {
+                    return [
+                        'nama_dokumen' => $nama,
+                    ];
+                })->all()
             );
         });
 
-        // Respons JSON untuk proses penyimpanan melalui JavaScript.
+        /*
+        |--------------------------------------------------------------------------
+        | AMBIL ULANG DATA TERBARU
+        |--------------------------------------------------------------------------
+        |
+        | Jangan menggunakan relasi syaratDokumen dari model $job
+        | yang sebelumnya mungkin sudah memuat data lama.
+        |
+        */
+
+        $jobTerbaru = JobListing::with('syaratDokumen')
+            ->findOrFail($job->id);
+
+        /*
+        |--------------------------------------------------------------------------
+        | RESPONS AJAX / JSON
+        |--------------------------------------------------------------------------
+        */
+
         if ($request->expectsJson()) {
-            $jobTerbaru = $job->fresh()->load('syaratDokumen');
 
             return response()->json([
-                'message' => 'Perubahan lowongan berhasil disimpan!',
+                'message' =>
+                    'Perubahan lowongan berhasil disimpan!',
+
                 'job' => [
                     'id' => $jobTerbaru->id,
+
                     'title' => $jobTerbaru->title,
+
                     'description' => $jobTerbaru->description,
+
                     'address' => $jobTerbaru->address,
+
                     'quota' => $jobTerbaru->quota,
+
                     'salary' => $jobTerbaru->salary,
+
                     'status' => $jobTerbaru->status,
-                    'deadline' => $jobTerbaru->deadline?->format('Y-m-d'),
-                    'syarat_dokumen' => $jobTerbaru->syaratDokumen,
+
+                    'deadline' => $jobTerbaru->deadline
+                        ? $jobTerbaru->deadline->format('Y-m-d')
+                        : null,
+
+                    'latitude' => $jobTerbaru->latitude,
+
+                    'longitude' => $jobTerbaru->longitude,
+
+                    // Selalu ambil dokumen dari relasi terbaru.
+                    'syarat_dokumen' => $jobTerbaru->syaratDokumen
+                        ->pluck('nama_dokumen')
+                        ->values()
+                        ->all(),
                 ],
             ]);
         }
 
-        // Respons jika form dikirim tanpa AJAX.
+        /*
+        |--------------------------------------------------------------------------
+        | RESPONS REDIRECT
+        |--------------------------------------------------------------------------
+        */
+
         return redirect()
             ->route('recruiter.lowongan.show', [
-                'jobListing' => $job->id,
+                'jobListing' => $jobTerbaru->id,
             ])
             ->with(
                 'success',
@@ -233,7 +395,12 @@ class RecruiterJobController extends Controller
             );
     }
 
-    
+    /*
+    |--------------------------------------------------------------------------
+    | HAPUS LOWONGAN
+    |--------------------------------------------------------------------------
+    */
+
     public function destroy(int $jobListing): RedirectResponse
     {
         $job = JobListing::findOrFail($jobListing);
@@ -249,7 +416,9 @@ class RecruiterJobController extends Controller
 
         return redirect()
             ->route('lowongan-saya')
-            ->with('success', 'Lowongan berhasil dihapus!');
+            ->with(
+                'success',
+                'Lowongan berhasil dihapus!'
+            );
     }
-
 }

@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -9,15 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class JobListing extends Model
 {
     protected $fillable = [
-        'recruiter_id',
-        'title',
-        'description',
-        'address',
-        'quota',
-        'salary',
-        'status',
-        'icon',
-        'deadline',
+        'recruiter_id', 'title', 'description', 'address',
+        'quota', 'salary', 'status', 'icon', 'deadline',
+        'latitude', 'longitude',
     ];
 
     protected function casts(): array
@@ -26,6 +19,8 @@ class JobListing extends Model
             'quota' => 'integer',
             'status' => 'boolean',
             'deadline' => 'date',
+            'latitude' => 'decimal:7',
+            'longitude' => 'decimal:7',
         ];
     }
 
@@ -46,8 +41,6 @@ class JobListing extends Model
 
     public function getPersyaratanAttribute(): string
     {
-        return $this->syaratDokumen()
-            ->pluck('nama_dokumen')
-            ->implode(', ');
+        return $this->syaratDokumen()->pluck('nama_dokumen')->implode(', ');
     }
 }

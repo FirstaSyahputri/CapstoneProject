@@ -825,3 +825,231 @@
     }
 
 }
+
+.seeker-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.notification-bell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
+    font-size: 20px;
+    text-decoration: none;
+}
+
+.notification-bell:hover {
+    opacity: 0.75;
+}
+
+.notification-count {
+    position: absolute;
+    top: -8px;
+    right: -9px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 20px;
+    background: #e53935;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Area dashboard */
+.recruiter-content .seeker-container {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+/* Judul dan pencarian */
+.recruiter-content .seeker-search {
+    padding: 26px 28px;
+    margin-bottom: 24px;
+    background: var(--color-white);
+    border: 1px solid var(--color-n-300);
+    border-radius: var(--page-radius);
+    box-shadow: var(--page-shadow);
+}
+
+.recruiter-content .seeker-search h1 {
+    font-size: 25px;
+    font-weight: 700;
+    color: var(--color-n-900);
+}
+
+.recruiter-content .search-box {
+    max-width: 420px;
+}
+
+/* Kolom lowongan */
+.recruiter-content .job-column {
+    padding: 24px;
+}
+
+/* Heading */
+.recruiter-content .job-heading {
+    margin-bottom: 8px;
+}
+
+.recruiter-content .job-heading h2 {
+    color: var(--color-n-900);
+}
+
+/* Tab lowongan */
+.recruiter-content .job-tabs {
+    gap: 28px;
+}
+
+.recruiter-content .job-tabs button {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.recruiter-content .job-tabs button.active {
+    color: var(--color-primary);
+    font-weight: 700;
+}
+
+/* Kartu lowongan */
+.recruiter-content .seeker-job-card {
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.recruiter-content .company-logo {
+    border-radius: 12px;
+}
+
+.recruiter-content .job-title {
+    font-size: 18px;
+}
+
+/* Tombol detail lokasi */
+.recruiter-content .view-job-location {
+    font-size: 13px;
+}
+
+.recruiter-content .view-job-location:hover {
+    text-decoration: underline;
+}
+
+/* Panel samping */
+.recruiter-content .side-panel {
+    padding: 22px;
+    border-radius: 12px;
+}
+
+.recruiter-content .side-panel h3 {
+    color: var(--color-n-900);
+}
+
+/* Tombol aksi panel */
+.recruiter-content .side-action {
+    transition: .2s ease;
+}
+
+.recruiter-content .side-action:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+/* Filter jarak */
+.recruiter-content .distance-filters button {
+    font-size: 12px;
+    transition: .2s ease;
+}
+
+/* Link peta */
+.recruiter-content .map-link,
+.recruiter-content .side-map-link {
+    font-size: 13px;
+}
+
+/* Modal lokasi */
+.seeker-location-content {
+    border: 1px solid var(--color-n-300);
+    border-radius: 16px;
+}
+
+.location-modal-heading h3 {
+    color: var(--color-n-900);
+}
+
+/* Tombol modal */
+.seeker-location-content .button-primary {
+    color: var(--color-white);
+    text-decoration: none;
+}
+
+.seeker-location-content .button-primary:hover {
+    background: var(--color-prim-light);
+    border-color: var(--color-prim-light);
+    color: var(--color-n-900);
+}
+
+.seeker-location-content .button-secondary:hover {
+    background: var(--color-prim-pale);
+}
+
+/* Tampilan tablet */
+@media (max-width: 992px) {
+    .recruiter-content .seeker-search {
+        padding: 22px;
+    }
+
+    .recruiter-content .seeker-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .recruiter-content .seeker-side-column {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        align-items: start;
+    }
+
+    .recruiter-content .side-panel {
+        margin-bottom: 0;
+    }
+}
+
+/* Tampilan HP */
+@media (max-width: 600px) {
+    .recruiter-content .seeker-search {
+        padding: 18px;
+    }
+
+    .recruiter-content .seeker-search h1 {
+        font-size: 21px;
+    }
+
+    .recruiter-content .job-column {
+        padding: 15px;
+    }
+
+    .recruiter-content .seeker-side-column {
+        grid-template-columns: 1fr;
+    }
+
+    .recruiter-content .job-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .recruiter-content .job-heading h2 {
+        font-size: 18px;
+    }
+
+    .recruiter-content .seeker-job-card {
+        padding: 15px;
+    }
+}

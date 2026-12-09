@@ -1,3 +1,4 @@
+
 .detail-lowongan-page,
 .detail-lowongan-page *,
 .detail-lowongan-page *::before,
@@ -8,7 +9,6 @@
 .detail-lowongan-page [hidden] {
     display: none !important;
 }
-
 
 .detail-lowongan-page {
     position: relative;
@@ -31,6 +31,9 @@
     box-shadow: var(--page-shadow);
 }
 
+/* =========================================
+   HEADER
+========================================= */
 
 .detail-lowongan-page .header-section {
     margin-bottom: 16px;
@@ -51,6 +54,9 @@
     background-color: var(--color-n-300);
 }
 
+/* =========================================
+   ALERT DAN VALIDASI
+========================================= */
 
 .detail-lowongan-page .success-message {
     display: flex;
@@ -94,7 +100,9 @@
     margin-bottom: 3px;
 }
 
-
+/* =========================================
+   FORM
+========================================= */
 
 .detail-lowongan-page .form-group {
     min-width: 0;
@@ -110,7 +118,6 @@
     line-height: 1.4;
 }
 
-
 .detail-lowongan-page .detail-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -124,11 +131,13 @@
     margin-bottom: 10px;
 }
 
-
 .detail-lowongan-page .detail-grid .full-width {
     grid-column: 1 / -1;
 }
 
+/* =========================================
+   MODE TAMPIL
+========================================= */
 
 .detail-lowongan-page .view-mode {
     display: block;
@@ -138,24 +147,23 @@
     height: auto;
     margin: 0;
     padding: 8px 12px;
-
     background-color: var(--color-n-100);
     border: 1px solid var(--color-n-300);
     border-radius: 10px;
-
     color: var(--color-n-700);
     font-size: 0.9rem;
     line-height: 1.4;
-
     overflow-wrap: anywhere;
     white-space: normal;
 }
-
 
 .detail-lowongan-page .view-mode p {
     margin: 0;
 }
 
+/* =========================================
+   INPUT DAN TEXTAREA
+========================================= */
 
 .detail-lowongan-page .form-input,
 .detail-lowongan-page .form-textarea {
@@ -171,8 +179,7 @@
     font-size: 0.95rem;
     line-height: 1.5;
     outline: none;
-    transition: border-color 0.2s ease,
-                box-shadow 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .detail-lowongan-page .form-input:focus,
@@ -186,6 +193,10 @@
     resize: vertical;
 }
 
+/* =========================================
+   LOKASI DAN PETA
+========================================= */
+
 .detail-lowongan-page .alamat-wrap {
     display: flex;
     align-items: stretch;
@@ -194,26 +205,11 @@
     min-width: 0;
 }
 
-
-.detail-lowongan-page .alamat-wrap .peta {
-    display: block;
-    flex: 0 0 150px;
-    width: 150px;
-    max-width: 35%;
-    min-width: 0;
-    min-height: 100px;
-    align-self: stretch;
-    object-fit: cover;
-    object-position: center;
-    background-color: var(--color-n-100);
-    border: 1px solid var(--color-n-300);
-    border-radius: 12px;
-}
-
-
+/* Informasi alamat pada mode tampilan */
 .detail-lowongan-page .alamat-wrap .alamat-value {
     flex: 1;
     min-width: 0;
+    min-height: 120px;
     padding: 12px 16px;
     background-color: var(--color-white);
     border: 1px solid var(--color-n-300);
@@ -225,7 +221,7 @@
     white-space: pre-wrap;
 }
 
-
+/* Textarea alamat pada mode edit */
 .detail-lowongan-page .alamat-wrap .form-textarea {
     flex: 1;
     min-width: 0;
@@ -233,6 +229,149 @@
     margin: 0;
 }
 
+/* Peta pada mode tampilan */
+.detail-lowongan-page .job-location-map {
+    position: relative;
+    display: block;
+    flex: 0 0 280px;
+    width: 280px;
+    max-width: 40%;
+    min-width: 0;
+    height: 180px;
+    min-height: 180px;
+    background-color: var(--color-n-100);
+    border: 1px solid var(--color-n-300);
+    border-radius: 12px;
+    overflow: hidden;
+    z-index: 0;
+}
+
+/* Peta pada mode edit */
+.detail-lowongan-page .job-location-edit-map {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 350px;
+    min-height: 280px;
+    margin-top: 12px;
+    background-color: var(--color-n-100);
+    border: 1px solid var(--color-n-300);
+    border-radius: 12px;
+    overflow: hidden;
+    z-index: 0;
+}
+
+/* Pastikan Leaflet mengisi area peta */
+.detail-lowongan-page .job-location-map .leaflet-container,
+.detail-lowongan-page .job-location-edit-map .leaflet-container {
+    width: 100%;
+    height: 100%;
+    font-family: 'Inter', sans-serif;
+    z-index: 1;
+}
+
+/* Kontrol Leaflet */
+.detail-lowongan-page .leaflet-control-zoom a {
+    color: var(--color-n-900);
+}
+
+.detail-lowongan-page .leaflet-control-attribution {
+    font-size: 9px;
+}
+
+/* Pencarian lokasi */
+.detail-lowongan-page .location-search {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    margin-top: 12px;
+}
+
+.detail-lowongan-page .location-search .form-input {
+    flex: 1;
+    min-width: 0;
+}
+
+.detail-lowongan-page .location-search button {
+    flex-shrink: 0;
+    min-width: 110px;
+}
+
+/* Tombol lokasi GPS */
+.detail-lowongan-page .location-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.detail-lowongan-page .btn-location {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 9px 16px;
+    background-color: var(--color-prim-pale);
+    border: 1px solid var(--color-primary);
+    border-radius: 50px;
+    color: var(--color-primary);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.detail-lowongan-page .btn-location:hover {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+}
+
+.detail-lowongan-page .btn-location:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Keterangan lokasi */
+.detail-lowongan-page .location-message {
+    display: block;
+    min-height: 20px;
+    margin-top: 8px;
+    color: var(--color-n-500);
+    font-size: 0.82rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.detail-lowongan-page .location-message.error {
+    color: var(--color-danger);
+}
+
+.detail-lowongan-page .location-message.success {
+    color: var(--color-success);
+}
+
+/* Koordinat lokasi terpilih */
+.detail-lowongan-page .selected-location-text {
+    display: block;
+    margin-top: 8px;
+    padding: 10px 12px;
+    background-color: var(--color-n-100);
+    border: 1px solid var(--color-n-300);
+    border-radius: 8px;
+    color: var(--color-n-700);
+    font-size: 0.82rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   DOKUMEN PERSYARATAN
+========================================= */
 
 .detail-lowongan-page .badge-container {
     display: flex;
@@ -244,26 +383,21 @@
     min-width: 0;
 }
 
-
 .detail-lowongan-page .doc-badge {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-
     width: fit-content;
     max-width: 100%;
     min-width: 0;
     padding: 6px 12px;
-
     background-color: var(--color-n-100);
     border: 1px solid var(--color-n-300);
     border-radius: 30px;
-
     color: var(--color-n-700);
     font-size: 0.85rem;
     font-weight: 500;
     line-height: 1.4;
-
     overflow-wrap: anywhere;
 }
 
@@ -280,22 +414,18 @@
     flex-shrink: 0;
     margin-left: 3px;
     padding: 0 2px;
-
     background-color: transparent;
     border: none;
-
     color: var(--color-danger);
     font-family: inherit;
     font-size: 1rem;
     line-height: 1;
-
     cursor: pointer;
 }
 
 .detail-lowongan-page .remove-document:hover {
     opacity: 0.75;
 }
-
 
 .detail-lowongan-page .doc-input-wrapper {
     display: flex;
@@ -325,6 +455,10 @@
     line-height: 1.4;
 }
 
+/* =========================================
+   STATUS LOWONGAN
+========================================= */
+
 .detail-lowongan-page #view-status {
     font-weight: 600;
 }
@@ -336,7 +470,6 @@
 .detail-lowongan-page #view-status.status-nonaktif {
     color: var(--color-danger);
 }
-
 
 .detail-lowongan-page .switch {
     position: relative;
@@ -381,6 +514,10 @@
 .detail-lowongan-page .switch input:checked + .slider::before {
     transform: translateX(22px);
 }
+
+/* =========================================
+   TOMBOL AKSI
+========================================= */
 
 .detail-lowongan-page .form-action-container {
     display: flex;
@@ -483,143 +620,107 @@
 }
 
 /* =========================================
-   POPUP KONFIRMASI SIMPAN PERUBAHAN
+   POPUP KONFIRMASI SIMPAN
 ========================================= */
 
-/* Overlay popup */
 .detail-lowongan-page .modal-overlay {
     position: fixed;
     inset: 0;
     z-index: 9999;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     padding: 20px;
-
     background: rgba(15, 23, 42, 0.55);
     backdrop-filter: blur(3px);
-
     animation: modalFadeIn 0.2s ease;
 }
 
-/* Sembunyikan popup */
 .detail-lowongan-page .modal-overlay[hidden] {
     display: none !important;
 }
 
-/* Kotak popup */
 .detail-lowongan-page .modal-card {
     position: relative;
-
     width: 100%;
     max-width: 420px;
     max-height: 90vh;
     overflow-y: auto;
-
     padding: 32px 28px;
-
     background: var(--color-white);
     border: 1px solid var(--color-n-300);
     border-radius: 20px;
-
     box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
-
     text-align: center;
-
     animation: modalScaleIn 0.2s ease;
 }
 
-/* Ikon popup */
 .detail-lowongan-page .modal-icon-container {
     display: flex;
     align-items: center;
     justify-content: center;
-
     width: 66px;
     height: 66px;
-
     margin: 0 auto 18px;
-
     background: var(--color-prim-pale);
     border-radius: 50%;
-
     color: var(--color-primary);
     font-size: 27px;
 }
 
-/* Judul popup */
 .detail-lowongan-page .modal-title {
     margin: 0 0 10px;
-
     color: var(--color-n-900);
     font-size: 1.3rem;
     font-weight: 700;
     line-height: 1.4;
 }
 
-/* Deskripsi popup */
 .detail-lowongan-page .modal-subtitle {
     margin: 0 0 26px;
-
     color: var(--color-n-500);
     font-size: 0.9rem;
     line-height: 1.6;
 }
 
-/* Container tombol */
 .detail-lowongan-page .modal-btn-container {
     display: flex;
     align-items: stretch;
     justify-content: center;
-
     gap: 12px;
     width: 100%;
 }
 
-/* Ukuran kedua tombol */
 .detail-lowongan-page .modal-btn-container .btn-modal-cancel,
 .detail-lowongan-page .modal-btn-container .modal-btn-ok {
     appearance: none;
     -webkit-appearance: none;
-
     display: inline-flex;
     flex: 1 1 0;
-
     align-items: center;
     justify-content: center;
-
     width: 0;
     min-width: 0;
-
     height: 42px;
     min-height: 42px;
     max-height: 42px;
-
     margin: 0;
     padding: 0 16px;
-
     border: 1px solid;
     border-radius: 12px;
-
     font-family: inherit;
     font-size: 0.9rem;
     font-weight: 600;
     line-height: 1;
-
     text-align: center;
     white-space: nowrap;
-
     box-sizing: border-box;
     cursor: pointer;
-
     transition: background-color 0.2s ease,
                 border-color 0.2s ease,
                 opacity 0.2s ease;
 }
 
-/* Tombol batal */
 .detail-lowongan-page .modal-btn-container .btn-modal-cancel {
     background: var(--color-n-100);
     border-color: var(--color-n-300);
@@ -630,7 +731,6 @@
     background: var(--color-n-300);
 }
 
-/* Tombol ya, simpan */
 .detail-lowongan-page .modal-btn-container .modal-btn-ok {
     background: var(--color-danger);
     border-color: var(--color-danger);
@@ -641,56 +741,10 @@
     opacity: 0.85;
 }
 
-/* Tombol disabled */
 .detail-lowongan-page .modal-btn-container button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
-
-/* Animasi popup */
-@keyframes modalFadeIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}
-
-@keyframes modalScaleIn {
-    from {
-        opacity: 0;
-        transform: scale(0.96) translateY(8px);
-    }
-
-    to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-    }
-}
-
-/* Responsive popup */
-@media (max-width: 480px) {
-    .detail-lowongan-page .modal-card {
-        padding: 28px 20px;
-    }
-
-    .detail-lowongan-page .modal-btn-container {
-        flex-direction: column-reverse;
-        gap: 10px;
-    }
-
-    .detail-lowongan-page .modal-btn-container .btn-modal-cancel,
-    .detail-lowongan-page .modal-btn-container .modal-btn-ok {
-        flex: none;
-        width: 100%;
-        height: 42px;
-        min-height: 42px;
-        max-height: 42px;
-    }
-}
-
 
 /* =========================================
    NOTIFIKASI BERHASIL DAN GAGAL
@@ -778,33 +832,9 @@
     color: #101828;
 }
 
-@keyframes responseMessageIn {
-    from {
-        opacity: 0;
-        transform: translateY(-8px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@media (max-width: 600px) {
-    .detail-lowongan-page .response-message-card {
-        gap: 10px;
-        padding: 14px 42px 14px 14px;
-    }
-
-    .detail-lowongan-page .response-message-content strong {
-        font-size: 14px;
-    }
-
-    .detail-lowongan-page .response-message-content p {
-        font-size: 13px;
-    }
-}
-
+/* =========================================
+   FOCUS ACCESSIBILITY
+========================================= */
 
 .detail-lowongan-page button:focus-visible,
 .detail-lowongan-page a:focus-visible,
@@ -814,18 +844,59 @@
     outline-offset: 3px;
 }
 
+/* =========================================
+   ANIMASI
+========================================= */
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes modalScaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes responseMessageIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================
+   RESPONSIVE TABLET
+========================================= */
 
 @media (max-width: 900px) {
     .detail-lowongan-page .dashboard-container {
         padding: 30px 26px;
     }
 
-    .detail-lowongan-page .alamat-wrap .peta {
-        flex-basis: 125px;
-        width: 125px;
+    .detail-lowongan-page .job-location-map {
+        flex-basis: 220px;
+        width: 220px;
     }
 }
 
+/* =========================================
+   RESPONSIVE MOBILE
+========================================= */
 
 @media (max-width: 600px) {
     .detail-lowongan-page .dashboard-container {
@@ -837,7 +908,6 @@
         font-size: 1.3rem;
     }
 
-    
     .detail-lowongan-page .detail-grid {
         grid-template-columns: 1fr;
         column-gap: 0;
@@ -861,29 +931,85 @@
     }
 
     .detail-lowongan-page .modal-card {
-        padding: 30px 20px;
+        padding: 28px 20px;
+    }
+
+    .detail-lowongan-page .modal-btn-container {
+        flex-direction: column-reverse;
+        gap: 10px;
+    }
+
+    .detail-lowongan-page .modal-btn-container .btn-modal-cancel,
+    .detail-lowongan-page .modal-btn-container .modal-btn-ok {
+        flex: none;
+        width: 100%;
+        height: 42px;
+        min-height: 42px;
+        max-height: 42px;
     }
 
     .detail-lowongan-page .alamat-wrap {
         flex-direction: column;
     }
 
-    .detail-lowongan-page .alamat-wrap .peta {
+    .detail-lowongan-page .job-location-map {
         flex: none;
         width: 100%;
         max-width: 100%;
-        height: 150px;
-        min-height: 150px;
+        height: 200px;
+        min-height: 200px;
+    }
+
+    .detail-lowongan-page .job-location-edit-map {
+        height: 280px;
+        min-height: 280px;
     }
 
     .detail-lowongan-page .alamat-wrap .alamat-value,
     .detail-lowongan-page .alamat-wrap .form-textarea {
         width: 100%;
     }
+
+    .detail-lowongan-page .location-search {
+        flex-direction: column;
+    }
+
+    .detail-lowongan-page .location-search button {
+        width: 100%;
+    }
+
+    .detail-lowongan-page .location-tools {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .detail-lowongan-page .btn-location {
+        width: 100%;
+    }
+
+    .detail-lowongan-page .response-message-card {
+        gap: 10px;
+        padding: 14px 42px 14px 14px;
+    }
+
+    .detail-lowongan-page .response-message-content strong {
+        font-size: 14px;
+    }
+
+    .detail-lowongan-page .response-message-content p {
+        font-size: 13px;
+    }
 }
 
+/* =========================================
+   RESPONSIVE LAYAR SANGAT KECIL
+========================================= */
 
 @media (max-width: 380px) {
+    .detail-lowongan-page .dashboard-container {
+        padding: 20px 14px;
+    }
+
     .detail-lowongan-page .modal-btn-container {
         flex-direction: column-reverse;
     }
@@ -892,5 +1018,66 @@
     .detail-lowongan-page .modal-btn-ok {
         width: 100%;
     }
+
+    .detail-lowongan-page .job-location-edit-map {
+        height: 240px;
+        min-height: 240px;
+    }
 }
 
+/* =========================================
+   PERBAIKAN INTERAKSI TOMBOL DAN MODAL
+========================================= */
+
+.detail-lowongan-page .form-action-container {
+    position: relative;
+    z-index: 10;
+}
+
+.detail-lowongan-page #btnToggleEdit {
+    position: relative;
+    z-index: 11;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.detail-lowongan-page .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+}
+
+.detail-lowongan-page .modal-overlay[hidden] {
+    display: none !important;
+}
+
+.detail-lowongan-page .modal-card {
+    position: relative;
+    z-index: 100000;
+    pointer-events: auto;
+}
+
+.detail-lowongan-page #btnKonfirmasiSimpan,
+.detail-lowongan-page #btnBatalSimpan {
+    position: relative;
+    z-index: 100001;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.detail-lowongan-page #btnKonfirmasiSimpan:disabled,
+.detail-lowongan-page #btnBatalSimpan:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Error dokumen */
+.detail-lowongan-page #errorMsgDokumen[hidden] {
+    display: none !important;
+}
+
+/* Mode edit dan tampilan */
+.detail-lowongan-page .view-mode[hidden],
+.detail-lowongan-page .edit-mode[hidden] {
+    display: none !important;
+}

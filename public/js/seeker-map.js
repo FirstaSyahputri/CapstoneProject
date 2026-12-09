@@ -183,6 +183,18 @@ document.addEventListener('DOMContentLoaded', function () {
                         lng: position.coords.longitude
                     };
 
+                    localStorage.setItem(
+                        'jobskuy_home_location',
+                        JSON.stringify(userLocation)
+                    );
+
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('lat', userLocation.lat);
+                    url.searchParams.set('lng', userLocation.lng);
+
+                    window.location.href = url.toString();
+                    return;
+
                     L.circleMarker(
                         [userLocation.lat, userLocation.lng],
                         {

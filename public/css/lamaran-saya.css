@@ -1,0 +1,207 @@
+
+.lamaran-page {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    color: var(--color-n-900);
+}
+
+.lamaran-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.lamaran-heading h1 {
+    font-size: 27px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.lamaran-heading p {
+    color: var(--color-n-500);
+    margin: 0;
+    font-size: 14px;
+}
+
+.btn-cari {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 11px 18px;
+    border-radius: 10px;
+    background: var(--color-primary);
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: .2s ease;
+}
+
+.btn-cari:hover {
+    background: #357ac5;
+    color: white;
+    transform: translateY(-1px);
+}
+
+.lamaran-card {
+    background: var(--color-white);
+    border: 1px solid var(--color-n-100);
+    border-radius: 15px;
+    padding: 22px;
+    margin-bottom: 16px;
+    box-shadow: var(--page-shadow);
+    transition: .2s ease;
+}
+
+.lamaran-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 22px rgba(26, 29, 36, .08);
+}
+
+.lamaran-card-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.lamaran-icon {
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: var(--color-prim-pale);
+    color: var(--color-primary);
+    font-size: 21px;
+}
+
+.lamaran-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.lamaran-info h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 6px;
+}
+
+.lamaran-info p {
+    color: var(--color-n-500);
+    font-size: 13px;
+    margin: 0 0 5px;
+}
+
+.lamaran-info small {
+    color: var(--color-n-500);
+    font-size: 12px;
+}
+
+.lamaran-status {
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-process {
+    background: #fff3df;
+    color: #b7791f;
+}
+
+.status-interview {
+    background: #e8f1ff;
+    color: #357ac5;
+}
+
+.status-accepted {
+    background: #e4f8ed;
+    color: #219653;
+}
+
+.status-rejected {
+    background: #fdebea;
+    color: #d64545;
+}
+
+.lamaran-card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    border-top: 1px solid var(--color-n-100);
+    margin-top: 20px;
+    padding-top: 16px;
+    font-size: 13px;
+    color: var(--color-n-500);
+}
+
+.lamaran-card-bottom a {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.lamaran-card-bottom a:hover {
+    text-decoration: underline;
+}
+
+.lamaran-empty {
+    background: white;
+    border-radius: 16px;
+    padding: 65px 20px;
+    text-align: center;
+    box-shadow: var(--page-shadow);
+}
+
+.lamaran-empty > i {
+    font-size: 48px;
+    color: var(--color-prim-light);
+    margin-bottom: 18px;
+}
+
+.lamaran-empty h3 {
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.lamaran-empty p {
+    color: var(--color-n-500);
+    font-size: 14px;
+    margin-bottom: 22px;
+}
+
+.lamaran-pagination {
+    margin-top: 22px;
+}
+
+@media (max-width: 600px) {
+    .lamaran-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .lamaran-card {
+        padding: 16px;
+    }
+
+    .lamaran-card-top {
+        flex-wrap: wrap;
+    }
+
+    .lamaran-status {
+        margin-left: 70px;
+    }
+
+    .lamaran-card-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
