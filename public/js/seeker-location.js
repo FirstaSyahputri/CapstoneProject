@@ -499,7 +499,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         jobCount.textContent = visibleCards.length;
 
-        noJobResult.hidden = visibleCards.length !== 0;
+        noJobResult.hidden = jobCards.length === 0 || visibleCards.length > 0;
 
     }
 

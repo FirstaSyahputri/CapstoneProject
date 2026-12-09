@@ -121,15 +121,15 @@ return [
     | Session Cookie Name
     |--------------------------------------------------------------------------
     |
-    | Here you may change the name of the session cookie that is created by
-    | the framework. Typically, you should not need to change this value
-    | since doing so does not grant a meaningful security improvement.
+    | The default name is rotated for JobsKuy's role-based sign-in so that
+    | browsers do not send legacy sessions as the current session cookie.
+    | An explicitly configured SESSION_COOKIE still takes precedence.
     |
     */
 
     'cookie' => env(
         'SESSION_COOKIE',
-        Str::slug((string) env('APP_NAME', 'laravel')).'-session'
+        Str::slug((string) env('APP_NAME', 'laravel')).'-auth-session'
     ),
 
     /*

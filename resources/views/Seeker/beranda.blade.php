@@ -5,66 +5,6 @@
 
 
 @php
-    // DATA DUMMY
-    $demoJobs = collect([
-        [
-            'id' => 'D001',
-            'title' => 'Staff Administrasi',
-            'company' => 'PT Maju Bersama',
-            'address' => 'Sudirman, Jakarta Pusat',
-            'salary' => 'Rp4.500.000 - Rp5.500.000',
-            'latitude' => -6.2088,
-            'longitude' => 106.8225,
-            'created_at' => now()->subHours(5),
-            'is_dummy' => true,
-        ],
-        [
-            'id' => 'D002',
-            'title' => 'Digital Marketing',
-            'company' => 'Creative Digital Indonesia',
-            'address' => 'Kuningan, Jakarta Selatan',
-            'salary' => 'Rp5.000.000 - Rp6.500.000',
-            'latitude' => -6.2297,
-            'longitude' => 106.8295,
-            'created_at' => now()->subDay(),
-            'is_dummy' => true,
-        ],
-        [
-            'id' => 'D003',
-            'title' => 'Customer Service',
-            'company' => 'PT Solusi Pelayanan',
-            'address' => 'Menteng, Jakarta Pusat',
-            'salary' => 'Rp4.000.000 - Rp4.800.000',
-            'latitude' => -6.1951,
-            'longitude' => 106.8322,
-            'created_at' => now()->subDays(2),
-            'is_dummy' => true,
-        ],
-        [
-            'id' => 'D004',
-            'title' => 'Graphic Designer',
-            'company' => 'Visual Creative Studio',
-            'address' => 'Tebet, Jakarta Selatan',
-            'salary' => 'Rp5.000.000 - Rp7.000.000',
-            'latitude' => -6.2375,
-            'longitude' => 106.8490,
-            'created_at' => now()->subDays(3),
-            'is_dummy' => true,
-        ],
-        [
-            'id' => 'D005',
-            'title' => 'Staff Human Resources',
-            'company' => 'PT Karya Nusantara',
-            'address' => 'Gatot Subroto, Jakarta Selatan',
-            'salary' => 'Rp5.500.000 - Rp6.500.000',
-            'latitude' => -6.2280,
-            'longitude' => 106.8150,
-            'created_at' => now()->subDays(4),
-            'is_dummy' => true,
-        ],
-    ]);
-
-    // data dari mysql
     $displayJobs = $jobs->map(function ($job) {
         return [
             'id' => $job->id,
@@ -75,16 +15,8 @@
             'latitude' => $job->latitude,
             'longitude' => $job->longitude,
             'created_at' => $job->created_at,
-            'is_dummy' => false,
         ];
     });
-
-   //data dummy
-    $usingDummy = $displayJobs->isEmpty();
-
-    if ($usingDummy) {
-        $displayJobs = $demoJobs;
-    }
 @endphp
 
 
@@ -203,7 +135,6 @@
                         data-lat="{{ $job['latitude'] }}"
                         data-lng="{{ $job['longitude'] }}"
                         data-date="{{ $job['created_at']->timestamp }}"
-                        data-dummy="{{ $job['is_dummy'] ? 'true' : 'false' }}"
                     >
 
                         <div class="job-card-top">
@@ -215,8 +146,8 @@
                             <div class="job-card-main">
 
                                 <a
-                                    href="{{ $job['is_dummy'] ? '#' : route('seeker.detail', $job['id']) }}"
-                                    class="job-title {{ $job['is_dummy'] ? 'demo-detail' : '' }}"
+                                    href="{{ route('seeker.detail', $job['id']) }}"
+                                    class="job-title"
                                 >
                                     {{ $job['title'] }}
                                 </a>
@@ -226,7 +157,7 @@
                                 </p>
 
                                 <span class="job-category">
-                                    {{ $job['is_dummy'] ? 'Contoh Lowongan' : 'Lowongan Tersedia' }}
+                                    Lowongan Tersedia
                                 </span>
 
                             </div>
@@ -293,8 +224,7 @@
                             </small>
 
                             <a
-                                href="{{ $job['is_dummy'] ? '#' : route('seeker.detail', $job['id']) }}"
-                                class="{{ $job['is_dummy'] ? 'demo-detail' : '' }}"
+                                href="{{ route('seeker.detail', $job['id']) }}"
                             >
                                 Lihat detail
                                 <i class="fa-solid fa-arrow-right"></i>

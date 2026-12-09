@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Observers\ApplicationObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -30,6 +31,11 @@ class Application extends Model
         return [
             'interview_date' => 'date',
         ];
+    }
+
+    public function scopeForRecruiter(Builder $query, int $recruiterId): Builder
+    {
+        return $query->whereRelation('jobListing', 'recruiter_id', $recruiterId);
     }
 
     public function jobListing(): BelongsTo

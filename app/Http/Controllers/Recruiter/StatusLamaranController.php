@@ -9,8 +9,13 @@ use Illuminate\Validation\Rule;
 
 class StatusLamaranController extends Controller
 {
-    public function update(Request $request, Application $application)
+    public function update(Request $request, string $application)
     {
+        $applicationId = filter_var(ltrim($application, '0') ?: '0', FILTER_VALIDATE_INT);
+        abort_if($applicationId === false, 404);
+
+        $application = Application::forRecruiter($request->user()->id)->findOrFail($applicationId);
+
         // Aturan dasar untuk perubahan status.
         $rules = [
             'status' => [

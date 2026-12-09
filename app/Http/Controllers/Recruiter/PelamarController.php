@@ -8,28 +8,24 @@ use Illuminate\Http\Request;
 
 class PelamarController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $applications = Application::with([
-            'applicant',
-            'jobListing',
-        ])
+        $applications = Application::forRecruiter($request->user()->id)
+            ->with(['applicant', 'jobListing'])
             ->latest()
             ->paginate(10);
 
-        return view(
-            'Recruiter.daftar-pelamar',
-            compact('applications')
-        );
+        return view('Recruiter.daftar-pelamar', compact('applications'));
     }
 
-    public function show(Application $application)
+    public function show(Request $request, string $application)
     {
-        $application->load([
-            'applicant.experiences',
-            'documents',
-            'jobListing',
-        ]);
+        $applicationId = filter_var(ltrim($application, '0') ?: '0', FILTER_VALIDATE_INT);
+        abort_if($applicationId === false, 404);
+
+        $application = Application::forRecruiter($request->user()->id)
+            ->with(['applicant.experiences', 'documents', 'jobListing'])
+            ->findOrFail($applicationId);
 
         return view(
             'Recruiter.profil-pelamar',
